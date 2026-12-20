@@ -1,0 +1,13 @@
+# Your own export and anything built from it stays out of the repository.
+*.zip
+conversations.json
+titles.json
+topics.json
+recap-*.html
+view*.json
+/out/
+/data/
+
+__pycache__/
+.omc/
+.DS_Store

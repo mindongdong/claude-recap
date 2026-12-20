@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Claude Recap</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+  integrity="sha384-/uC/GIvKJ/9RN6i1izHoBY9ubYo60OAsQRNQ3NRFiNsN+N/MVQJHD5OYcZz6wvwn" crossorigin="anonymous">
+<style>
+:root{
+  --ink:#15141B; --paper:#F3EEE2; --cobalt:#2740E0; --tomato:#F0452B;
+  --butter:#F7D046; --mint:#9FE0C0; --lilac:#C9B8FF;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;
+  font-weight:500;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+#stage{position:fixed;inset:0;background:var(--bg);color:var(--fg);transition:background-color .28s ease,color .28s ease}
+#stage[data-tone=ink]{--bg:var(--ink);--fg:var(--paper);--accent:var(--butter)}
+#stage[data-tone=cobalt]{--bg:var(--cobalt);--fg:var(--paper);--accent:var(--butter)}
+#stage[data-tone=mint]{--bg:var(--mint);--fg:var(--ink);--accent:var(--cobalt)}
+#stage[data-tone=lilac]{--bg:var(--lilac);--fg:var(--ink);--accent:var(--cobalt)}
+#stage[data-tone=tomato]{--bg:var(--tomato);--fg:var(--ink);--accent:var(--paper)}
+#stage[data-tone=butter]{--bg:var(--butter);--fg:var(--ink);--accent:var(--cobalt)}
+#stage[data-tone=paper]{--bg:var(--paper);--fg:var(--ink);--accent:var(--tomato)}
+.col{
+  position:relative;height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);
+}
+#progress{display:flex;gap:4px;flex:none}
+#progress i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--fg) 24%,transparent)}
+#progress i.on{background:var(--fg)}
+#card{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:26px}
+#card::after{content:"";flex:.8 1 0}
+.title{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.grow{flex:1;min-height:12px}
+.hero{
+  font-weight:900;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums;
+  font-size:clamp(64px,23vw,118px);color:var(--accent);overflow-wrap:anywhere;
+}
+.hero.word{font-size:clamp(40px,13vw,64px);line-height:1.04;letter-spacing:-.035em}
+.hero.long{font-size:clamp(30px,9.5vw,44px);line-height:1.08}
+.lead,.note,.hero.word,.quote{word-break:keep-all;text-wrap:balance}
+.lead{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.3;margin-top:14px;max-width:17em}
+.note{font-size:14px;opacity:.78;margin-top:10px;max-width:26em}
+.kicker{font-size:14px;font-weight:700;opacity:.78}
+.pairs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+.pairs.two{grid-template-columns:repeat(2,1fr);row-gap:18px}
+.pairs dt{font-size:13px;opacity:.78}
+.pairs dd{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15}
+.pairs dd.txt{font-size:17px;letter-spacing:-.02em;line-height:1.25}
+.bars{list-style:none;margin-top:22px;display:grid;gap:11px}
+.bars li{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:5px;font-size:15px;font-weight:600}
+.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars.ranked{counter-reset:r}
+.bars.ranked .name::before{counter-increment:r;content:counter(r);display:inline-block;width:1.4em;font-weight:900}
+.val{font-variant-numeric:tabular-nums;opacity:.85}
+.track{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--fg) 16%,transparent);overflow:hidden}
+.fill{display:block;height:100%;width:var(--w);border-radius:4px;background:var(--fg);transform-origin:left;transition:transform .7s var(--ease)}
+.fill.first{background:var(--accent)}
+.pre .fill{transform:scaleX(0)}
+.heatwrap{margin-top:22px}
+.months{display:grid;column-gap:var(--gap,3px);height:17px;font-size:12px;opacity:.75;margin-top:12px}
+.months:first-child{margin-top:0}
+.months span{white-space:nowrap;grid-row:1}
+.months .end{text-align:right}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:var(--gap,3px);margin-top:3px}
+.heat i{aspect-ratio:1;border-radius:22%;background:color-mix(in srgb,var(--fg) 12%,transparent);animation:cell .4s both;animation-delay:calc(var(--c) * 22ms)}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 35%,var(--bg))}
+.heat i.l2{background:color-mix(in srgb,var(--accent) 58%,var(--bg))}
+.heat i.l3{background:color-mix(in srgb,var(--accent) 80%,var(--bg))}
+.heat i.l4{background:var(--accent)}
+.heat i.off{visibility:hidden}
+.pre .heat i{animation:none;opacity:0}
+@keyframes cell{from{opacity:0;transform:scale(.3)}}
+.hours{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:22px}
+.hours i{flex:1;min-height:3px;height:var(--h);border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--fg) 30%,transparent);transform-origin:bottom;transition:transform .7s var(--ease)}
+.hours i.peak{background:var(--accent)}
+.pre .hours i{transform:scaleY(0)}
+.axis{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:6px;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:22px;gap:2px}
+.split i{flex:var(--f) 0 0;background:color-mix(in srgb,var(--fg) var(--o),transparent)}
+.split i:first-child{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.quote{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.4;margin:8px 0 22px;min-height:2.8em}
+.quote .rest{opacity:0}
+.caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--accent);vertical-align:-.15em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.race{position:relative;margin-top:22px}
+.rrow{position:absolute;left:0;right:0;top:0;height:34px;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:5px;font-size:15px;font-weight:600;transition:transform .45s var(--ease)}
+.rfill{display:block;height:100%;width:0;border-radius:4px;background:var(--fg);transition:width .45s var(--ease)}
+.rrow.top .rfill{background:var(--accent)}
+.duel{display:flex;height:44px;border-radius:10px;overflow:hidden;margin-top:22px;gap:3px;font-size:15px;font-weight:800}
+.duel span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;flex:var(--f) 0 0;min-width:5.6em;transition:flex-grow .8s var(--ease)}
+.duel .a{background:var(--accent);color:var(--bg)}
+.duel .b{background:color-mix(in srgb,var(--fg) 16%,transparent);justify-content:flex-end}
+.pre .duel span{flex-grow:1}
+.sliders{display:grid;gap:16px;margin-bottom:26px}
+.ends{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+.ends span{opacity:.5;transition:opacity .3s ease var(--d)}
+.ends .on{opacity:1}
+.pre .ends .on{opacity:.5}
+.rail{position:relative;height:6px;border-radius:3px;margin:9px 8px 0;background:color-mix(in srgb,var(--fg) 26%,transparent)}
+.dot{position:absolute;top:50%;left:var(--p);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--accent);transition:left .7s var(--ease) var(--d)}
+.pre .dot{left:50%}
+.basis{font-size:12px;opacity:.75;margin-top:9px}
+.codebig{font-size:clamp(56px,19vw,84px);font-weight:900;letter-spacing:.08em;line-height:1;color:var(--accent)}
+.codebig .x{opacity:.4}
+.typename{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2;margin-top:10px;word-break:keep-all;text-wrap:balance}
+.desc{font-size:16px;opacity:.85;margin-top:8px;max-width:22em;word-break:keep-all;text-wrap:balance}
+.minis{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:7px 10px;margin-top:16px;font-size:13px;font-weight:700}
+.minis div{display:contents}
+.minis span{opacity:.5;white-space:nowrap}
+.minis span.on{opacity:1}
+.minis span:last-child{text-align:right}
+.minis .rail{display:block;margin:0}
+.minis .dot{width:12px;height:12px;margin:-6px 0 0 -6px;transition:none}
+.pre .minis .dot{left:var(--p)}
+.reveal{transition:opacity .5s ease 2.5s,transform .5s var(--ease) 2.5s}
+.pre .reveal{opacity:0;transform:translateY(10px)}
+.zone{position:absolute;top:0;bottom:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zone.prev{left:0;width:30%}
+.zone.next{right:0;width:70%}
+.zone:focus-visible{outline:3px solid var(--accent);outline-offset:-6px;border-radius:14px}
+#card,#progress{position:relative;z-index:1;pointer-events:none}
+#card .act{pointer-events:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:inherit;font-size:14px;font-weight:700;color:var(--bg);background:var(--fg);border:0;border-radius:999px;padding:12px 16px;cursor:pointer}
+.btn.ghost{color:var(--fg);background:none;box-shadow:inset 0 0 0 2px var(--fg)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hint{font-size:13px;opacity:.7;margin-top:18px}
+@media (max-height:700px){
+  .lead{font-size:19px}.pairs{margin-top:18px}.hours{height:84px}.bars{gap:8px;margin-top:16px}
+  .sliders{gap:11px;margin-bottom:16px}.quote{font-size:17px;margin-bottom:14px}.basis{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  #stage,.fill,.hours i,.rrow,.rfill,.duel span,.dot,.ends span,.reveal{transition:none}
+  .heat i,.caret{animation:none}
+}
+</style>
+</head>
+<body>
+<main id="stage" data-tone="ink">
+  <button class="zone prev" id="prev" type="button"></button>
+  <button class="zone next" id="next" type="button"></button>
+  <div class="col">
+    <div id="progress" aria-hidden="true"></div>
+    <section id="card"></section>
+  </div>
+</main>
+<script>
+const D = /*__RECAP_DATA__*/null;
+const L = D && D.lang === 'en' ? 'en' : 'ko';
+document.documentElement.lang = L;
+const nf = new Intl.NumberFormat(L);
+const int = n => nf.format(Math.round(n));
+const pct = s => Math.round(s * 100) + '%';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const day = s => toDate(s).toLocaleDateString(L, {month: 'long', day: 'numeric'});
+const hourName = h => new Date(2000, 0, 1, h).toLocaleTimeString(L, {hour: 'numeric'});
+const dowName = i => new Date(2024, 0, 1 + i).toLocaleDateString(L, {weekday: 'long'});
+const monthName = (key, withYear) => new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1)
+  .toLocaleDateString(L, withYear ? {year: '2-digit', month: 'short'} : {month: 'long'});
+const count = n => `<span data-count="${n}">${int(n)}</span>`;
+const ROW = 44, TYPE_MS = 38, RACE_MS = 520, HEAT_SPLIT = 30, HEAT_LABEL = 3, HEAT_COL = 14;
+
+const KO = {
+  period: d => d.year ? '올해' : '지금까지',
+  prevLabel: '이전 카드', nextLabel: '다음 카드', tap: '탭해서 넘겨 보세요. 마지막에 네 글자 유형이 나와요.',
+  openTitle: 'Claude 리캡', allTime: '전체', sample: '샘플 데이터',
+  firstQ: d => `${d}, 첫 질문`,
+  openLead: (p, n) => `${p} Claude와 ${n}일을 함께했어요.`,
+  convs: '대화', msgs: '보낸 메시지', replies: '받은 답변',
+  rhythmTitle: '활동 리듬', streakUnit: '일', streakLead: '가장 길게 이어진 연속 기록이에요.',
+  streakNote: (a, b) => `${a}부터 ${b}까지 하루도 빠지지 않았어요.`,
+  busiest: (d, n) => `가장 바빴던 날은 ${d}, 메시지 ${int(n)}개를 보냈어요.`,
+  timeTitle: '시간대', timeLead: '이 시간에 Claude를 가장 자주 찾았어요.',
+  peakDow: w => `가장 바쁜 요일은 ${w}이에요.`,
+  spent: (d, h, n) => `${d}부터 기록된 ${int(n)}일 동안 앱에서 약 ${int(h)}시간을 보냈어요.`,
+  raceTitle: '주제 레이스', raceLead: '달마다 쌓인 주제 순위예요.',
+  raceEnd: s => `올해의 주제예요. 분류된 대화의 ${s}를 차지했어요.`,
+  raceNote: (n, src) => `대화 제목을 기준으로 ${int(n)}개를 ${src === 'claude' ? 'Claude가' : '키워드 규칙으로'} 분류했어요. 민감한 주제는 뺐어요.`,
+  talkTitle: '올해의 대화', talkUnit: '개',
+  talkLead: (d, t) => t ? `${d}에 시작한 「${t}」에서 주고받은 메시지예요.` : `${d}에 시작한 가장 긴 대화에서 주고받은 메시지예요.`,
+  lateLabel: '가장 늦은 밤', lateDay: '그날', lateNote: t => `「${t}」 이야기를 하고 있었어요.`,
+  depthTitle: '대화 깊이',
+  depthLong: '의 대화는 세 번 이상 주고받으며 이어졌어요.', depthShort: '의 대화는 한 번 묻고 끝났어요.',
+  bucket: {'1': '메시지 1개', '2-4': '2~4개', '5-9': '5~9개', '10+': '10개 이상'},
+  depthNote: (m, a) => `대화 하나에 보낸 메시지는 중앙값 ${m}개, 평균 ${a}개예요.`,
+  roleTitle: '역할', delegate: '맡기기', ask: '묻기',
+  roleLeadD: s => `메시지의 ${s}가 "만들어줘" 같은 맡기기였어요.`,
+  roleLeadA: s => `메시지의 ${s}가 "어때?" 같은 묻기였어요.`,
+  roleNote: r => `지시형 표현 ${int(r.delegate)}개, 질문·의견형 표현 ${int(r.ask)}개 메시지를 키워드 규칙으로 센 근사치예요. 어느 쪽도 아닌 ${int(r.other)}개는 뺐어요.`,
+  habitTitle: '프롬프트 습관', chars: '자', habitLead: '메시지 하나의 평균 길이예요.',
+  median: '중앙값', longestMsg: '가장 긴 메시지', charsVal: n => `${int(n)}자`,
+  exprTitle: '자주 쓴 표현', times: n => `${int(n)}번`, exprNote: '미리 정한 표현 목록에서 그 표현이 들어간 메시지를 셌어요.',
+  pickyTitle: '깐깐함 지수',
+  pickyLead: '이어 보낸 메시지 중 "다시", "아니", "말고"처럼 다시 해 달라는 요청의 비율이에요.',
+  edits: '메시지 고쳐 보내기', regens: '답변 다시 받기', thumbs: '좋아요 · 싫어요',
+  pickyNote: p => `이어 보낸 메시지 ${int(p.followups)}개 중 ${int(p.retry)}개예요. 키워드 규칙으로 센 근사치예요.`,
+  toolTitle: '도구 활용', toolLead: s => `대화의 ${s}에서 썼어요.`,
+  tool: {search: '웹 검색', attach: '파일 첨부', make: '파일·아티팩트 만들기', code: '코드 실행', connector: '커넥터', memory: '기억·지난 대화'},
+  toolNote: (p, n) => `${p ? `프로젝트 ${int(p)}개를 만들었고, ` : ''}Claude가 도구를 모두 ${int(n)}번 실행했어요.`,
+  codeTitle: '코딩 세션', codeLead: n => `Claude Code 세션이에요. 여기서 도구를 ${int(n)}번 실행했어요.`,
+  codeNote: c => [c.cloud_sessions ? `클라우드 세션 ${int(c.cloud_sessions)}개` : '', c.routine_runs ? `예약 작업 실행 ${int(c.routine_runs)}번` : ''].filter(Boolean).join(', ') + '을 포함해요.',
+  typeTitle: 'AI 활용 유형',
+  axis: {depth: ['원샷', '티키타카'], role: ['위임', '사고 파트너'], time: ['아침형', '올빼미형'], breadth: ['한 우물', '멀티']},
+  basis: {
+    depth: s => `대화의 ${s}%가 세 번 이상 주고받음`, role: s => `분류된 메시지의 ${s}%가 질문·의견형`,
+    time: s => `아침·밤 메시지 중 ${s}%가 밤 9시~새벽 5시`, breadth: s => `상위 두 주제가 대화의 ${s}%`,
+  },
+  noBasis: '판단할 데이터가 부족해서 가운데에 뒀어요', even: '거의 반반',
+  typeTime: ['아침의', '심야의'], typeBreadth: ['외길', '전방위'],
+  typeNoun: {aa: '스나이퍼', ab: '질문 수집가', ba: '디렉터', bb: '토론가', am: '해결사', bm: '협업가', ma: '매니저', mb: '탐구자', mm: '균형파'},
+  typeDesc: {
+    aa: '한 번에 정확히 맡기고 바로 결과를 받아 가는 타입이에요.', ab: '궁금한 걸 짧게 묻고 답을 모아 가는 타입이에요.',
+    ba: '방향을 주고 결과를 보며 계속 다듬어 가는 타입이에요.', bb: '묻고 반박하며 생각을 함께 키워 가는 타입이에요.',
+    am: '맡길 때도 물을 때도 한 번에 끝내는 타입이에요.', bm: '맡기기도 하고 묻기도 하면서 길게 주고받는 타입이에요.',
+    ma: '짧게든 길게든 일을 맡기고 결과를 챙기는 타입이에요.', mb: '짧게든 길게든 물으면서 알아 가는 타입이에요.',
+    mm: '맡기기와 묻기, 짧은 대화와 긴 대화를 고루 쓰는 타입이에요.',
+  },
+  sumTitle: y => `${y} 요약`, days: '함께한 날', streak: '최장 연속', sumUnit: '일', peak: '피크 시간', topTopic: 'Top 주제',
+  hide: '주제 가리기', unhide: '주제 보이기', again: '다시 보기', save: '이미지 저장',
+  shareNote: '이미지에 대화 내용은 들어가지 않아요. 저장이 안 되면 화면을 캡처하세요.',
+};
+const EN = {
+  period: d => d.year ? 'This year' : 'So far',
+  prevLabel: 'Previous card', nextLabel: 'Next card', tap: 'Tap through. Your four-letter type is at the end.',
+  openTitle: 'Claude recap', allTime: 'All time', sample: 'sample data',
+  firstQ: d => `${d}, your first question`,
+  openLead: (p, n) => `${p}, you spent ${n} days with Claude.`,
+  convs: 'Chats', msgs: 'Messages sent', replies: 'Replies',
+  rhythmTitle: 'Rhythm', streakUnit: ' days', streakLead: 'Your longest streak.',
+  streakNote: (a, b) => `From ${a} to ${b} without missing a day.`,
+  busiest: (d, n) => `Your busiest day was ${d}, with ${int(n)} messages.`,
+  timeTitle: 'Time of day', timeLead: 'The hour you came to Claude most.',
+  peakDow: w => `Your busiest weekday is ${w}.`,
+  spent: (d, h, n) => `On the ${int(n)} days recorded since ${d}, you spent about ${int(h)} hours in the app.`,
+  raceTitle: 'Topic race', raceLead: 'Your topics, month by month.',
+  raceEnd: s => `Your topic of the year: ${s} of the chats that were sorted.`,
+  raceNote: (n, src) => `${int(n)} chats sorted by title, ${src === 'claude' ? 'by Claude' : 'with keyword rules'}. Sensitive topics are left out.`,
+  talkTitle: 'Chats of the year', talkUnit: '',
+  talkLead: (d, t) => t ? `messages went back and forth in "${t}", started on ${d}.` : `messages went back and forth in your longest chat, started on ${d}.`,
+  lateLabel: 'Latest night', lateDay: 'That day', lateNote: t => `You were talking about "${t}".`,
+  depthTitle: 'Depth',
+  depthLong: ' of your chats went three rounds or more.', depthShort: ' of your chats ended after one question.',
+  bucket: {'1': '1 message', '2-4': '2 to 4', '5-9': '5 to 9', '10+': '10 or more'},
+  depthNote: (m, a) => `Messages you sent per chat: median ${m}, average ${a}.`,
+  roleTitle: 'Role', delegate: 'Hand off', ask: 'Ask',
+  roleLeadD: s => `${s} of your messages handed Claude a job.`,
+  roleLeadA: s => `${s} of your messages asked what Claude thinks.`,
+  roleNote: r => `An estimate from keyword rules: ${int(r.delegate)} messages with instructions, ${int(r.ask)} with questions. ${int(r.other)} that matched neither are left out.`,
+  habitTitle: 'Prompt habits', chars: '', habitLead: 'characters in your average message.',
+  median: 'Median', longestMsg: 'Longest message', charsVal: n => `${int(n)} chars`,
+  exprTitle: 'Most used', times: n => `${int(n)}×`, exprNote: 'Messages containing each phrase, from a fixed list.',
+  pickyTitle: 'Pickiness',
+  pickyLead: 'of your follow-ups asked for another try: "again", "no", "instead".',
+  edits: 'Messages edited', regens: 'Replies regenerated', thumbs: 'Thumbs up · down',
+  pickyNote: p => `${int(p.retry)} of ${int(p.followups)} follow-ups. An estimate from keyword rules.`,
+  toolTitle: 'Tools', toolLead: s => `Used in ${s} of your chats.`,
+  tool: {search: 'Web search', attach: 'File uploads', make: 'Files and artifacts', code: 'Code execution', connector: 'Connectors', memory: 'Memory and past chats'},
+  toolNote: (p, n) => `${p ? `You made ${int(p)} projects. ` : ''}Claude ran tools ${int(n)} times in all.`,
+  codeTitle: 'Coding sessions', codeLead: n => `Claude Code sessions, with ${int(n)} tool calls between them.`,
+  codeNote: c => 'Includes ' + [c.cloud_sessions ? `${int(c.cloud_sessions)} cloud sessions` : '', c.routine_runs ? `${int(c.routine_runs)} routine runs` : ''].filter(Boolean).join(' and ') + '.',
+  typeTitle: 'Your AI style',
+  axis: {depth: ['One-shot', 'Back-and-forth'], role: ['Delegate', 'Thinking partner'], time: ['Morning', 'Night owl'], breadth: ['Focused', 'Wide']},
+  basis: {
+    depth: s => `${s}% of chats went three rounds or more`, role: s => `${s}% of sorted messages were questions`,
+    time: s => `${s}% of morning and night messages came after 9 pm`, breadth: s => `Top two topics cover ${s}% of chats`,
+  },
+  noBasis: 'Not enough data, so this one stays in the middle', even: 'about even',
+  typeTime: ['Morning', 'Late-night'], typeBreadth: ['single-track', 'all-round'],
+  typeNoun: {aa: 'sniper', ab: 'question collector', ba: 'director', bb: 'sparring partner', am: 'fixer', bm: 'collaborator', ma: 'manager', mb: 'explorer', mm: 'balancer'},
+  typeDesc: {
+    aa: 'You hand over a precise job and take the result.', ab: 'You ask short questions and collect the answers.',
+    ba: 'You set a direction and keep refining what comes back.', bb: 'You ask, push back, and think it through together.',
+    am: 'Whether you hand off or ask, you get it done in one go.', bm: 'You hand off some things, ask about others, and keep the exchange going.',
+    ma: 'Short or long, you hand over the work and collect the result.', mb: 'Short or long, you learn by asking.',
+    mm: 'You mix handing off and asking, short chats and long ones.',
+  },
+  sumTitle: y => `${y} in short`, days: 'Days together', streak: 'Streak (days)', sumUnit: '', peak: 'Peak hour', topTopic: 'Top topic',
+  hide: 'Hide topic', unhide: 'Show topic', again: 'Replay', save: 'Save image',
+  shareNote: 'The image holds none of your conversations. If saving fails, take a screenshot.',
+};
+const T = L === 'en' ? EN : KO;
+
+function bars(items, opts) {
+  const max = Math.max(...items.map(i => i.n), 1);
+  return `<ol class="bars${opts && opts.ranked ? ' ranked' : ''}">` + items.map((it, i) =>
+    `<li><span class="name">${esc(it.name)}</span><span class="val">${it.val}</span>` +
+    `<span class="track"><span class="fill${i === 0 ? ' first' : ''}" style="--w:${(it.n / max * 100).toFixed(1)}%"></span></span></li>`).join('') + '</ol>';
+}
+function heat() {
+  const e = toDate(D.range.end);
+  const yearAgo = new Date(e); yearAgo.setDate(yearAgo.getDate() - 370);
+  const s = new Date(Math.max(toDate(D.range.start), yearAgo));
+  const first = new Date(s); first.setDate(first.getDate() - first.getDay());
+  const last = new Date(e); last.setDate(last.getDate() + (6 - last.getDay()));
+  const max = Math.max(...Object.values(D.days), 1);
+  const weeks = [];
+  for (let d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() === 0) weeks.push({cells: '', month: ''});
+    const week = weeks[weeks.length - 1], out = d < s || d > e;
+    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const n = D.days[key] || 0;
+    if (!out && (d.getDate() === 1 || +d === +s)) week.month = d.toLocaleDateString(L, {month: 'short'});
+    week.cells += `<i class="${out ? 'off' : n ? 'l' + Math.min(4, Math.ceil(n / max * 4)) : ''}" style="--c:${weeks.length - 1}"></i>`;
+  }
+  // A year of weeks in one row leaves cells too small to read, so it is cut into two rows.
+  const rows = weeks.length > HEAT_SPLIT ? 2 : 1, per = Math.ceil(weeks.length / rows);
+  const cols = `grid-template-columns:repeat(${per},1fr)`;
+  const label = (w, i, part) => {
+    // The opening month gives way when the next month starts too close to leave it room.
+    if (!w.month || part.slice(i + 1, i + HEAT_LABEL).some(x => x.month)) return '';
+    return i + HEAT_LABEL > per
+      ? `<span class="end" style="grid-column:${Math.max(1, i + 2 - HEAT_LABEL)}/${i + 2}">${w.month}</span>`
+      : `<span style="grid-column:${i + 1}/span ${HEAT_LABEL}">${w.month}</span>`;
+  };
+  let out = '';
+  for (let r = 0; r < rows; r++) {
+    const part = weeks.slice(r * per, (r + 1) * per);
+    out += `<div class="months" style="${cols}" aria-hidden="true">${part.map(label).join('')}</div>` +
+      `<div class="heat" style="${cols}">${part.map(w => w.cells).join('')}</div>`;
+  }
+  // Two short rows would otherwise grow tall; a few weeks alone would grow huge.
+  const width = rows > 1 ? per * HEAT_COL : per < 12 ? per * 30 : 0;
+  return `<div class="heatwrap" style="--gap:${per > 20 ? 3 : 4}px;${width ? 'max-width:' + width + 'px' : ''}">${out}</div>`;
+}
+function hoursChart() {
+  const max = Math.max(...D.hours, 1);
+  return '<div class="hours">' + D.hours.map((n, h) => `<i class="${h === D.peak_hour ? 'peak' : ''}" style="--h:${(n / max * 100).toFixed(1)}%"></i>`).join('') +
+    `</div><div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>`;
+}
+const wordClass = s => 'hero word' + (Array.from(String(s)).length > 9 ? ' long' : '');
+const heroWord = s => `<p class="${wordClass(s)}">${esc(s)}</p>`;
+
+function typeOf() {
+  const side = Object.fromEntries(D.type.axes.map(a => [a.key, a.side]));
+  // An axis that is even ('m') adds no word to the name and shows as X in the code.
+  const noun = side.depth + side.role, pick = (pair, s) => s === 'm' ? '' : pair[s === 'b' ? 1 : 0];
+  const letters = {depth: 'OT', role: 'DP', time: 'MN', breadth: 'FW'};
+  const name = [pick(T.typeTime, side.time), pick(T.typeBreadth, side.breadth), T.typeNoun[noun]].filter(Boolean).join(' ');
+  return {
+    name: name.charAt(0).toUpperCase() + name.slice(1),
+    desc: T.typeDesc[noun],
+    code: D.type.axes.map(a => pick(letters[a.key], a.side) || 'X').join(''),
+  };
+}
+function sliders() {
+  return '<div class="sliders">' + D.type.axes.map((a, i) => {
+    const [left, right] = T.axis[a.key], p = Math.min(Math.max(a.pos, .04), .96) * 100;
+    return `<div style="--p:${p.toFixed(1)}%;--d:${(i * .55).toFixed(2)}s">
+      <div class="ends"><span class="${a.side === 'a' ? 'on' : ''}">${left}</span><span class="${a.side === 'b' ? 'on' : ''}">${right}</span></div>
+      <div class="rail"><i class="dot"></i></div><p class="basis">${a.stat == null ? T.noBasis : T.basis[a.key](a.stat) + (a.side === 'm' ? ' · ' + T.even : '')}</p></div>`;
+  }).join('') + '</div>';
+}
+
+const sampleTag = () => D.sample ? ' · ' + T.sample : '';
+// An even axis is written as X; it is dimmed so the letters that were decided stand out.
+const codeBig = code => `<p class="codebig" aria-label="${code}">` +
+  Array.from(code).map(ch => ch === 'X' ? '<span class="x">X</span>' : ch).join('') + '</p>';
+function minis() {
+  return '<div class="minis">' + D.type.axes.map(a => {
+    const [left, right] = T.axis[a.key], p = Math.min(Math.max(a.pos, .04), .96) * 100;
+    return `<div style="--p:${p.toFixed(1)}%"><span class="${a.side === 'a' ? 'on' : ''}">${left}</span>` +
+      `<i class="rail"><i class="dot"></i></i><span class="${a.side === 'b' ? 'on' : ''}">${right}</span></div>`;
+  }).join('') + '</div>';
+}
+
+let hideTopic = false;
+
+function buildCards() {
+  const t = D.totals, P = T.period(D), cards = [], kind = typeOf();
+  const yearLabel = D.year || T.allTime;
+  cards.push({tone: 'ink', play: playTyping, html:
+    `<h1 class="title">${T.openTitle}${sampleTag()}</h1><div class="grow"></div>
+     ${D.first.text ? `<p class="kicker">${T.firstQ(day(D.first.date))}</p>
+       <p class="quote" id="typed" data-text="${esc(D.first.text)}" aria-label="${esc(D.first.text)}"><span class="done" aria-hidden="true"></span><i class="caret"></i><span class="rest" aria-hidden="true">${esc(D.first.text)}</span></p>` : ''}
+     <p class="hero">${esc(yearLabel)}</p>
+     <p class="lead">${T.openLead(P, int(t.active_days))}</p>
+     <dl class="pairs"><div><dt>${T.convs}</dt><dd>${count(t.conversations)}</dd></div>
+       <div><dt>${T.msgs}</dt><dd>${count(t.messages)}</dd></div>
+       <div><dt>${T.replies}</dt><dd>${count(t.replies)}</dd></div></dl>
+     <p class="hint">${T.tap}</p>`});
+  cards.push({tone: 'mint', html:
+    `<h2 class="title">${T.rhythmTitle}</h2><div class="grow"></div>
+     <p class="hero">${count(D.streak.len)}${T.streakUnit}</p>
+     <p class="lead">${T.streakLead}</p>
+     ${D.streak.len > 1 ? `<p class="note">${T.streakNote(day(D.streak.start), day(D.streak.end))}</p>` : ''}
+     ${heat()}
+     <p class="note">${T.busiest(day(D.busiest_day.date), D.busiest_day.n)}</p>`});
+  cards.push({tone: 'lilac', html:
+    `<h2 class="title">${T.timeTitle}</h2><div class="grow"></div>
+     ${heroWord(hourName(D.peak_hour))}
+     <p class="lead">${T.timeLead}</p>
+     ${hoursChart()}
+     <p class="note">${T.peakDow(dowName(D.peak_dow))}</p>
+     ${D.time_spent ? `<p class="note">${T.spent(day(D.time_spent.start), D.time_spent.hours, D.time_spent.days)}</p>` : ''}`});
+  if (D.topics) cards.push({tone: 'tomato', play: playRace, html:
+    `<h2 class="title">${T.raceTitle}</h2><div class="grow"></div>
+     <p class="hero word" id="raceHero">&nbsp;</p>
+     <p class="lead" id="raceLead" style="min-height:2.6em">${T.raceLead}</p>
+     <div class="race" style="height:${D.topics.labels.length * ROW - 10}px">${D.topics.labels.map((l, i) =>
+       `<div class="rrow" style="transform:translateY(${i * ROW}px)"><span class="name">${esc(l)}</span><span class="val">0</span><span class="track"><span class="rfill"></span></span></div>`).join('')}</div>
+     <p class="note">${T.raceNote(D.topics.named, D.topic_source)}</p>`});
+  cards.push({tone: 'butter', html:
+    `<h2 class="title">${T.talkTitle}</h2><div class="grow"></div>
+     <p class="hero">${count(D.longest.messages)}${T.talkUnit}</p>
+     <p class="lead">${T.talkLead(day(D.longest.date), D.longest.title ? esc(D.longest.title) : '')}</p>
+     ${D.latest ? `<dl class="pairs two"><div><dt>${T.lateLabel}</dt><dd>${esc(D.latest.time)}</dd></div>
+       <div><dt>${T.lateDay}</dt><dd class="txt">${day(D.latest.date)}</dd></div></dl>
+       ${D.latest.title ? `<p class="note">${T.lateNote(esc(D.latest.title))}</p>` : ''}` : ''}`});
+  const deep = D.depth.long_share >= .5;
+  cards.push({tone: 'cobalt', html:
+    `<h2 class="title">${T.depthTitle}</h2><div class="grow"></div>
+     <p class="hero">${count(Math.round((deep ? D.depth.long_share : D.depth.one_shot_share) * 100))}%</p>
+     <p class="lead">${deep ? T.depthLong : T.depthShort}</p>
+     ${bars(D.depth.buckets.map(b => ({name: T.bucket[b.key], n: b.n, val: pct(b.share)})))}
+     <p class="note">${T.depthNote(D.depth.median, D.depth.avg)}</p>`});
+  const r = D.role, hands = r.delegate_share >= r.ask_share;
+  if (r.delegate + r.ask) cards.push({tone: 'paper', html:
+    `<h2 class="title">${T.roleTitle}</h2><div class="grow"></div>
+     ${heroWord(hands ? T.delegate : T.ask)}
+     <p class="lead">${hands ? T.roleLeadD(pct(r.delegate_share)) : T.roleLeadA(pct(r.ask_share))}</p>
+     <div class="duel"><span class="a" style="--f:${Math.max(hands ? r.delegate_share : r.ask_share, .01)}">${hands ? T.delegate : T.ask} ${pct(hands ? r.delegate_share : r.ask_share)}</span>
+       <span class="b" style="--f:${Math.max(hands ? r.ask_share : r.delegate_share, .01)}">${hands ? T.ask : T.delegate} ${pct(hands ? r.ask_share : r.delegate_share)}</span></div>
+     <p class="note">${T.roleNote(r)}</p>`});
+  const h = D.habits;
+  cards.push({tone: 'mint', html:
+    `<h2 class="title">${T.habitTitle}</h2><div class="grow"></div>
+     <p class="hero">${count(h.avg_chars)}${T.chars}</p>
+     <p class="lead">${T.habitLead}</p>
+     <dl class="pairs two"><div><dt>${T.median}</dt><dd>${T.charsVal(h.median_chars)}</dd></div>
+       <div><dt>${T.longestMsg}</dt><dd>${T.charsVal(h.longest_chars)}</dd></div></dl>
+     ${h.expressions.length ? `<p class="note" style="margin-top:22px">${T.exprTitle}</p>
+       ${bars(h.expressions.map(x => ({name: x.name, n: x.n, val: T.times(x.n)})), {ranked: true}).replace('class="bars', 'style="margin-top:10px" class="bars')}
+       <p class="note">${T.exprNote}</p>` : ''}`});
+  const p = D.picky;
+  if (p.followups) cards.push({tone: 'tomato', html:
+    `<h2 class="title">${T.pickyTitle}</h2><div class="grow"></div>
+     <p class="hero">${count(Math.round(p.retry_share * 100))}%</p>
+     <p class="lead">${T.pickyLead}</p>
+     <dl class="pairs two"><div><dt>${T.edits}</dt><dd>${count(p.edits)}</dd></div>
+       ${p.regens ? `<div><dt>${T.regens}</dt><dd>${count(p.regens)}</dd></div>` : ''}
+       ${p.up + p.down ? `<div><dt>${T.thumbs}</dt><dd>${int(p.up)} · ${int(p.down)}</dd></div>` : ''}</dl>
+     <p class="note">${T.pickyNote(p)}</p>`});
+  const tools = D.tools.items;
+  if (tools.length) cards.push({tone: 'ink', html:
+    `<h2 class="title">${T.toolTitle}</h2><div class="grow"></div>
+     ${heroWord(T.tool[tools[0].key])}
+     <p class="lead">${T.toolLead(pct(tools[0].share))}</p>
+     ${bars(tools.map(x => ({name: T.tool[x.key], n: x.n, val: pct(x.share)})))}
+     <p class="note">${T.toolNote(D.tools.projects, D.tools.tool_calls)}</p>`});
+  const c = D.coding;
+  if (c) cards.push({tone: 'lilac', html:
+    `<h2 class="title">${T.codeTitle}</h2><div class="grow"></div>
+     <p class="hero">${count(c.sessions + c.cloud_sessions)}</p>
+     <p class="lead">${T.codeLead(c.tool_calls)}</p>
+     <div class="chips">${c.top.map(x => `<span>${esc(x.name)} ${int(x.n)}</span>`).join('')}</div>
+     ${c.cloud_sessions || c.routine_runs ? `<p class="note">${T.codeNote(c)}</p>` : ''}`});
+  cards.push({tone: 'cobalt', html:
+    `<h2 class="title">${T.typeTitle}</h2><div class="grow"></div>
+     ${sliders()}
+     <div class="reveal">${codeBig(kind.code)}
+       <p class="typename">${esc(kind.name)}</p>
+       <p class="desc">${kind.desc}</p></div>`});
+  const top = D.topics && D.topics.top[0];
+  cards.push({tone: 'ink', html:
+    `<h2 class="title">${T.sumTitle(esc(yearLabel))}${sampleTag()}</h2><div class="grow"></div>
+     ${codeBig(kind.code)}
+     <p class="typename">${esc(kind.name)}</p>
+     ${minis()}
+     <dl class="pairs">
+       <div><dt>${T.convs}</dt><dd>${int(t.conversations)}</dd></div>
+       <div><dt>${T.msgs}</dt><dd>${int(t.messages)}</dd></div>
+       <div><dt>${T.days}</dt><dd>${int(t.active_days)}${T.sumUnit}</dd></div>
+       <div><dt>${T.streak}</dt><dd>${int(D.streak.len)}${T.sumUnit}</dd></div>
+       <div><dt>${T.peak}</dt><dd class="txt">${hourName(D.peak_hour)}</dd></div>
+       ${top ? `<div><dt>${T.topTopic}</dt><dd class="txt">${hideTopic ? '•••' : esc(top.name)}</dd></div>` : ''}
+     </dl>
+     <p class="note">${T.shareNote}</p>
+     <div class="btns"><button class="btn act" id="save" type="button">${T.save}</button>
+       ${top ? `<button class="btn ghost act" id="hide" type="button">${hideTopic ? T.unhide : T.hide}</button>` : ''}
+       <button class="btn ghost act" id="again" type="button">${T.again}</button></div>`});
+  return cards;
+}
+
+const stage = document.getElementById('stage'), cardEl = document.getElementById('card'), prog = document.getElementById('progress');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cards = [], at = 0, turn = 0;
+
+function playTyping(alive) {
+  const el = document.getElementById('typed');
+  if (!el) return;
+  const chars = Array.from(el.dataset.text), done = el.querySelector('.done'), rest = el.querySelector('.rest');
+  const put = i => { done.textContent = chars.slice(0, i).join(''); rest.textContent = chars.slice(i).join(''); };
+  if (still) return put(chars.length);
+  let i = 0;
+  (function step() {
+    if (!alive()) return;
+    put(++i);
+    if (i < chars.length) setTimeout(step, TYPE_MS);
+  })();
+}
+function playRace(alive) {
+  const R = D.topics, rows = [...cardEl.querySelectorAll('.rrow')], last = R.frames.length - 1;
+  const max = Math.max(...R.frames[last], 1), hero = document.getElementById('raceHero'), lead = document.getElementById('raceLead');
+  const draw = f => {
+    R.frames[f].map((v, i) => [v, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([v, i], rank) => {
+      rows[i].style.transform = `translateY(${rank * ROW}px)`;
+      rows[i].classList.toggle('top', rank === 0 && v > 0);
+      rows[i].querySelector('.val').textContent = int(v);
+      rows[i].querySelector('.rfill').style.width = (v / max * 100).toFixed(1) + '%';
+    });
+    hero.textContent = monthName(R.months[f], R.months.length > 12);
+  };
+  const finish = () => {
+    draw(last);
+    hero.className = wordClass(R.top[0].name);
+    hero.textContent = R.top[0].name;
+    lead.textContent = T.raceEnd(pct(R.top[0].share));
+  };
+  if (still) return finish();
+  let f = 0;
+  draw(0);
+  (function tick() {
+    setTimeout(() => {
+      if (!alive()) return;
+      if (f < last) { draw(++f); tick(); } else finish();
+    }, f < last ? RACE_MS : RACE_MS * 1.5);
+  })();
+}
+function countUp(alive) {
+  cardEl.querySelectorAll('[data-count]').forEach(el => {
+    const end = Number(el.dataset.count);
+    if (still || !end) return;
+    const t0 = performance.now();
+    (function step(now) {
+      if (!alive()) return;
+      const p = Math.min((now - t0) / 800, 1);
+      el.textContent = int(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+// The share image is drawn by hand, so it can only ever hold the few numbers named here.
+const SHARE = {w: 1080, h: 1920, pad: 84, ink: '#15141B', paper: '#F3EEE2', accent: '#F7D046', code: 290, gap: 22};
+const FONT = getComputedStyle(document.body).fontFamily;
+const penFor = g => (px, weight, alpha, align) => {
+  g.font = `${weight} ${px}px ${FONT}`; g.globalAlpha = alpha; g.textAlign = align || 'left';
+};
+function wrapLines(g, words, max) {
+  const lines = [];
+  for (const word of words) {
+    const last = lines[lines.length - 1];
+    if (last != null && g.measureText(last + ' ' + word).width <= max) lines[lines.length - 1] = last + ' ' + word;
+    else lines.push(word);
+  }
+  return lines;
+}
+function drawCode(g, code, x, y, max) {
+  const width = px => { g.font = `900 ${px}px ${FONT}`; return Array.from(code).reduce((w, ch) => w + g.measureText(ch).width, 0) + SHARE.gap * (code.length - 1); };
+  const px = Math.floor(SHARE.code * Math.min(1, max / width(SHARE.code)));
+  g.font = `900 ${px}px ${FONT}`; g.textAlign = 'left'; g.fillStyle = SHARE.accent;
+  for (const ch of code) {
+    g.globalAlpha = ch === 'X' ? .4 : 1;
+    g.fillText(ch, x, y);
+    x += g.measureText(ch).width + SHARE.gap;
+  }
+  g.fillStyle = SHARE.paper;
+}
+function drawAxes(g, pen, x0, x1, y) {
+  for (const a of D.type.axes) {
+    const [left, right] = T.axis[a.key], at = x0 + 12 + (x1 - x0 - 24) * Math.min(Math.max(a.pos, .04), .96);
+    pen(38, 700, a.side === 'a' ? 1 : .5); g.fillText(left, x0, y);
+    pen(38, 700, a.side === 'b' ? 1 : .5, 'right'); g.fillText(right, x1, y);
+    g.globalAlpha = .26; g.lineWidth = 10; g.lineCap = 'round'; g.strokeStyle = SHARE.paper;
+    g.beginPath(); g.moveTo(x0 + 12, y + 38); g.lineTo(x1 - 12, y + 38); g.stroke();
+    g.globalAlpha = 1; g.fillStyle = SHARE.accent;
+    g.beginPath(); g.arc(at, y + 38, 20, 0, Math.PI * 2); g.fill();
+    g.fillStyle = SHARE.paper;
+    y += 118;
+  }
+}
+function drawStats(g, pen, x0, x1, y) {
+  const t = D.totals, top = D.topics && D.topics.top[0], col = (x1 - x0) / 3;
+  const stats = [[T.convs, int(t.conversations)], [T.msgs, int(t.messages)], [T.days, int(t.active_days) + T.sumUnit],
+    [T.streak, int(D.streak.len) + T.sumUnit], [T.peak, hourName(D.peak_hour)]];
+  if (top && !hideTopic) stats.push([T.topTopic, top.name]);
+  stats.forEach(([label, value], i) => {
+    const x = x0 + col * (i % 3), row = y + 150 * Math.floor(i / 3);
+    pen(30, 500, .75); g.fillText(label, x, row);
+    let px = 60;
+    do { pen(px, 800, 1); px -= 4; } while (g.measureText(value).width > col - 24 && px > 26);
+    // A label that is still too wide at the smallest size is cut, so it never runs into the next column.
+    let shown = value;
+    while (g.measureText(shown).width > col - 24 && shown.length > 2) shown = shown.slice(0, -2) + '…';
+    g.fillText(shown, x, row + 64);
+  });
+}
+async function shareCanvas() {
+  const kind = typeOf(), canvas = document.createElement('canvas');
+  canvas.width = SHARE.w; canvas.height = SHARE.h;
+  const g = canvas.getContext('2d'), pen = penFor(g), x0 = SHARE.pad, x1 = SHARE.w - SHARE.pad;
+  // The web font may be blocked or slow; the system font is a fine stand-in, so never wait long.
+  await Promise.race([document.fonts.load(`900 100px ${FONT}`, kind.code + kind.name), new Promise(done => setTimeout(done, 1500))]).catch(() => null);
+  g.fillStyle = SHARE.ink; g.globalAlpha = 1; g.fillRect(0, 0, SHARE.w, SHARE.h);
+  g.fillStyle = SHARE.paper; g.textBaseline = 'alphabetic';
+  pen(44, 700, .8); g.fillText(`${T.openTitle} ${D.year || T.allTime}${sampleTag()}`, x0, 170);
+  drawCode(g, kind.code, x0, 560, x1 - x0);
+  let y = 700;
+  pen(84, 800, 1);
+  for (const line of wrapLines(g, kind.name.split(' '), x1 - x0)) { g.fillText(line, x0, y); y += 98; }
+  pen(40, 500, .85);
+  for (const line of wrapLines(g, kind.desc.split(' '), x1 - x0)) { g.fillText(line, x0, y); y += 56; }
+  drawAxes(g, pen, x0, x1, 1110);
+  drawStats(g, pen, x0, x1, 1590);
+  pen(30, 700, .5, 'right'); g.fillText('claude-recap', x1, 1876);
+  return canvas;
+}
+async function saveShare() {
+  const canvas = await shareCanvas(), name = `claude-recap-${D.year || 'all'}-${typeOf().code}.png`;
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], name, {type: 'image/png'});
+  // On a phone the share sheet is the way to the photo roll; on a desktop a download is.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; } catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob); link.download = name;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+function show(i) {
+  at = Math.max(0, Math.min(cards.length - 1, i));
+  const mine = ++turn, alive = () => mine === turn;
+  stage.dataset.tone = cards[at].tone;
+  cardEl.classList.add('pre');
+  cardEl.innerHTML = cards[at].html;
+  prog.querySelectorAll('i').forEach((el, n) => el.classList.toggle('on', n <= at));
+  const again = document.getElementById('again'), hide = document.getElementById('hide'), save = document.getElementById('save');
+  if (save) save.onclick = saveShare;
+  if (again) again.onclick = () => show(0);
+  if (hide) hide.onclick = () => { hideTopic = !hideTopic; cards = buildCards(); show(at); };
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (alive()) cardEl.classList.remove('pre'); }));
+  countUp(alive);
+  if (cards[at].play) cards[at].play(alive);
+}
+if (D) {
+  cards = buildCards();
+  document.title = `${T.openTitle} ${D.year || ''}`.trim();
+  prog.innerHTML = cards.map(() => '<i></i>').join('');
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  prev.setAttribute('aria-label', T.prevLabel); next.setAttribute('aria-label', T.nextLabel);
+  prev.onclick = () => show(at - 1);
+  next.onclick = () => show(at + 1);
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') show(at + 1);
+    else if (e.key === 'ArrowLeft') show(at - 1);
+  });
+  show(0);
+} else {
+  cardEl.innerHTML = '<p class="lead">No recap data. Run scripts/recap.py build to make this page.</p>';
+}
+</script>
+</body>
+</html>
