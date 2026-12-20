@@ -14,8 +14,8 @@ A Claude skill that turns your claude.ai data export into a 13-card story of you
 
 These screens use made-up sample data.
 
-- **Project page**: every card, a tutorial and a demo you can tap through are in [docs/index.html](docs/index.html) (in Korean). With GitHub Pages on, it opens at `https://mindongdong.github.io/claude-recap/`.
-- **Demo only**: download [docs/demo-en.html](docs/demo-en.html) and open it in a browser.
+- **Project page**: every card, a tutorial and a demo you can tap through are at [mindongdong.github.io/claude-recap](https://mindongdong.github.io/claude-recap/) (in Korean).
+- **Demo only**: open the [English demo](https://mindongdong.github.io/claude-recap/demo-en.html).
 
 An unofficial project, not affiliated with Anthropic.
 

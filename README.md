@@ -14,8 +14,8 @@ claude.ai 데이터 내보내기로 한 해를 돌아보는 13장짜리 스토�
 
 위 화면은 지어낸 샘플 데이터입니다.
 
-- **소개 페이지**: 전체 카드, 튜토리얼, 넘겨 볼 수 있는 데모가 [docs/index.html](docs/index.html)에 있습니다. GitHub Pages를 켜면 `https://mindongdong.github.io/claude-recap/`에서 열립니다.
-- **데모만 보기**: [docs/demo-ko.html](docs/demo-ko.html)을 내려받아 브라우저로 엽니다.
+- **소개 페이지**: 전체 카드, 튜토리얼, 넘겨 볼 수 있는 데모가 [mindongdong.github.io/claude-recap](https://mindongdong.github.io/claude-recap/)에 있습니다.
+- **데모만 보기**: [한국어 데모](https://mindongdong.github.io/claude-recap/demo-ko.html)를 엽니다.
 
 Anthropic과 무관한 비공식 프로젝트입니다.
 
