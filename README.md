@@ -1,142 +1,68 @@
 # claude-recap
 
-**Claude를 어떻게 쓰는지, 네 글자로.**
+**Claude와 보낸 한 해를, 13장으로.**
 
-claude.ai 데이터 내보내기로 한 해를 돌아보는 13장짜리 스토리를 만들고, 마지막에 `TDNF` 같은 네 글자 유형을 알려 주는 Claude 스킬입니다. 개발자가 아니어도, 채팅만 써도 됩니다.
+claude.ai 대화 기록으로 한 해를 돌아보는 리캡을 만드는 Claude 스킬입니다. 얼마나, 무엇을, 어떻게 이야기했는지 넘겨 보고, 마지막에 내 한 해를 한 문장으로 받습니다.
 
-[English](README.en.md)
+**[소개 페이지와 데모 보기 →](https://mindongdong.github.io/claude-recap/)** · [English](README.en.md)
 
-<p>
-  <img src="docs/img/share-ko.png" width="250" alt="공유 이미지 예시: TDNF, 심야의 외길 디렉터. 네 축 슬라이더, 숫자 다섯 개, Top 주제가 있다.">
-</p>
+<img src="docs/img/share-ko.png" width="260" alt="공유 이미지 예시: 밤 10시에, 글쓰기 이야기를, 116일 동안 나눈 한 해. 아래에 기록 세 개. 샘플 데이터입니다.">
 
-<img src="docs/img/board-ko.png" alt="카드 13장 전체: 오프닝, 활동 리듬, 시간대, 주제 레이스, 올해의 대화, 대화 깊이, 역할, 프롬프트 습관, 깐깐함 지수, 도구 활용, 코딩 세션, AI 활용 유형, 요약">
+## 만드는 법
 
-위 화면은 지어낸 샘플 데이터입니다.
+### 1. Claude에서 대화 내보내기
 
-- **소개 페이지**: 전체 카드, 튜토리얼, 넘겨 볼 수 있는 데모가 [mindongdong.github.io/claude-recap](https://mindongdong.github.io/claude-recap/)에 있습니다.
-- **데모만 보기**: [한국어 데모](https://mindongdong.github.io/claude-recap/demo-ko.html)를 엽니다.
+claude.ai 웹이나 데스크톱 앱에서 합니다. 모바일 앱에서는 할 수 없습니다.
 
-Anthropic과 무관한 비공식 프로젝트입니다.
+**① Settings에서 Privacy를 열고, ② Export data를 누릅니다.**
 
-## 네 글자 유형
+<img src="docs/img/export-1-privacy.png" width="720" alt="Settings 화면. 왼쪽 메뉴의 Privacy와 Your data 아래의 Export data 버튼에 표시가 있다.">
 
-네 축에서 한쪽씩 골라 코드를 만듭니다. 축마다 근거 숫자를 카드에 함께 보여 줍니다.
+**① 기간을 고르고, ② Export를 누릅니다.** 올해 리캡이라면 Custom에서 1월 1일부터 오늘까지로 맞춥니다. All을 골라도 됩니다. 리캡은 올해 대화만 셉니다.
 
-| 자리 | 문자 | 뜻 | 기준 |
-| --- | --- | --- | --- |
-| 1 | `O` / `T` | 원샷 / 티키타카 | 내가 메시지를 세 개 이상 보낸 대화의 비율 |
-| 2 | `D` / `P` | 위임 / 사고 파트너 | "만들어줘" 같은 맡기기 대 "어때?" 같은 묻기 |
-| 3 | `M` / `N` | 아침형 / 올빼미형 | 아침(5~12시) 대 밤(21~5시) 메시지 |
-| 4 | `F` / `W` | 한 우물 / 멀티 | 상위 두 주제가 차지하는 비율 |
+<img src="docs/img/export-2-range.png" width="720" alt="Export data 화면. 기간을 고르는 줄과 오른쪽 위의 Export 버튼에 표시가 있다.">
 
-- 기준은 50%입니다. 45~55%로 나오면 어느 쪽도 아닌 것으로 보고 `X`를 씁니다.
-- 이름은 `시간 + 폭 + 명사`로 붙습니다. 예: `TDNF`는 "심야의 외길 디렉터".
+**메일로 온 링크를 누릅니다.** `manifest-….json`이라는 작은 파일이 내려받아집니다. 열어 볼 필요 없이 내려받기 폴더에 그대로 두세요. 링크는 24시간 동안만 쓸 수 있습니다.
 
-| 깊이 \ 역할 | 위임 `D` | 사고 파트너 `P` | 반반 `X` |
-| --- | --- | --- | --- |
-| 원샷 `O` | 스나이퍼 | 질문 수집가 | 해결사 |
-| 티키타카 `T` | 디렉터 | 토론가 | 협업가 |
-| 반반 `X` | 매니저 | 탐구자 | 균형파 |
+### 2. 스킬 설치
 
-재미로 보는 분류입니다. 역할 축은 키워드 규칙으로 센 근사치이고, 카드에도 그렇게 적혀 있습니다.
-
-## 먼저 구경하기
-
-내보내기 없이 샘플로 바로 볼 수 있습니다. Python 3.9 이상만 있으면 되고, 설치할 패키지는 없습니다.
-
-```bash
-python3 skills/claude-recap/scripts/recap.py demo
-```
-
-`recap-demo.html`이 만들어집니다.
-
-## 내 리캡 만들기
-
-### 1. 내보내기 요청
-
-claude.ai 웹이나 데스크톱 앱에서 Settings → Privacy → Export data를 누릅니다. 몇 분 뒤 메일이 옵니다. 모바일 앱에서는 요청할 수 없습니다.
-
-### 2. Claude Code에서
-
-설치되는 것은 이 저장소의 `skills/claude-recap` 폴더 하나입니다.
-
-가장 쉬운 방법은 Claude Code에 이 문장을 붙여 넣는 것입니다.
+Claude Code에 이 문장을 붙여 넣습니다. Python 3.9 이상이 필요하고, 따로 설치할 패키지는 없습니다.
 
 ```text
 https://github.com/mindongdong/claude-recap 저장소의 skills/claude-recap 폴더를 내 ~/.claude/skills/claude-recap 에 설치해줘
 ```
 
-직접 하려면 저장소를 받은 뒤 그 폴더만 복사합니다.
+### 3. Claude에게 말하기
 
-```bash
-git clone https://github.com/mindongdong/claude-recap ~/claude-recap
-```
-
-```bash
-mkdir -p ~/.claude/skills && cp -R ~/claude-recap/skills/claude-recap ~/.claude/skills/
-```
-
-설치한 뒤 새 대화에서 이렇게 말합니다.
+새 대화에서 이렇게 말합니다.
 
 ```text
 Claude 리캡 만들어줘
 ```
 
-Claude가 내보내기 파일을 받아 오고, 대화 제목을 주제로 묶고, 페이지를 만들어 엽니다. 파일을 내려받기 전에 먼저 물어봅니다.
+Claude가 내보내기 파일을 받아 오고, 리캡을 만들어 브라우저에 엽니다. 파일을 받기 전에 먼저 물어봅니다. 기본 브라우저가 claude.ai에 로그인돼 있어야 합니다.
 
-### 3. Claude 앱(채팅)에서
+마지막 카드에서 이미지에 넣을 기록을 고르고, **이미지 저장**으로 공유합니다.
 
-`skills/claude-recap` 폴더를 ZIP으로 묶어 Settings → Capabilities → Skills에 올린 뒤, 대화에 `conversations-000.zip`을 첨부하고 리캡을 요청합니다. 이 경로는 같은 스크립트를 쓰지만 실제 채팅 환경에서는 아직 시험하지 못했습니다.
+## 무엇이 나오나
 
-```bash
-cd ~/claude-recap/skills && zip -r claude-recap-skill.zip claude-recap -x "*/__pycache__/*"
-```
+- **얼마나**: 첫 질문, 활동 리듬, 자주 찾은 시간
+- **무엇을**: 올해의 주제, 분기마다 바뀐 1위 주제, 가장 길었던 대화
+- **어떻게**: 대화 깊이, 프롬프트 습관, 깐깐함, 도구
+- **올해의 한 문장**: "밤 10시에, 글쓰기 이야기를, 116일 동안 나눈 한 해"처럼 내 기록으로 만든 문장
 
-### Claude 없이 직접 돌리기
-
-```bash
-python3 skills/claude-recap/scripts/recap.py build --input ~/Downloads/conversations-000.zip --lang ko
-```
-
-이 경우 주제는 키워드 규칙으로 묶여서 Claude가 묶을 때보다 거칩니다. 전체 옵션은 [SKILL.md](skills/claude-recap/SKILL.md)에 있습니다.
-
-## 카드 13장
-
-오프닝(올해 첫 질문) → 활동 리듬 → 시간대 → 주제 레이스 → 올해의 대화 → 대화 깊이 → 역할 → 프롬프트 습관 → 깐깐함 지수 → 도구 활용 → 코딩 세션 → AI 활용 유형 → 요약.
-
-마지막 카드의 "이미지 저장"을 누르면 1080×1920 공유 이미지가 저장됩니다. 한국어와 영어를 지원합니다(`--lang en`).
+카드 전체는 [소개 페이지](https://mindongdong.github.io/claude-recap/#cards)에서 볼 수 있습니다.
 
 ## 개인정보
 
-- 모든 계산은 내 컴퓨터에서 합니다. 페이지는 열 때 웹폰트(Pretendard)를 jsDelivr에서 받아 옵니다. 버전과 해시를 고정해 두었고, 이 요청 말고는 아무것도 주고받지 않습니다.
-- 스크립트는 대화 본문의 글자 수와 표현만 세고, 본문을 출력하지 않습니다.
-- Claude가 읽는 것은 주제를 묶기 위한 대화 제목뿐입니다. 건강이나 인간관계 같은 민감한 주제는 이름 없이 숫자에만 들어갑니다.
-- 페이지에 실제 문장이 나오는 곳은 첫 질문과 대화 제목 두 개입니다. `--hide-text`로 뺄 수 있습니다.
-- 공유 이미지에는 유형, 숫자 다섯 개, Top 주제만 들어갑니다. Top 주제는 버튼으로 가릴 수 있습니다.
-- 내려받은 zip에는 모든 대화가 평문으로 들어 있습니다. 다 쓰고 나면 지울지 직접 정하세요.
+- 계산은 모두 내 컴퓨터에서 합니다. Claude가 읽는 것은 주제를 묶기 위한 대화 제목뿐이고, 본문은 스크립트가 세기만 합니다.
+- 공유 이미지에는 올해의 한 문장과 직접 고른 기록 세 개만 들어갑니다. 주제는 가릴 수 있습니다.
+- 내려받은 zip에는 모든 대화가 들어 있습니다. 다 쓰고 나면 지울지 직접 정하세요.
 
-## 저장소 구성
+## 더 보기
 
-| 경로 | 내용 |
-| --- | --- |
-| `skills/claude-recap/` | 스킬. `SKILL.md`, `scripts/`, `assets/template.html` |
-| `docs/` | 소개 페이지, 샘플 데모, 이미지 |
-| `tests/` | 샘플 데이터로 도는 테스트 |
-| `tools/build_docs.py` | `docs/`의 데모와 이미지를 다시 만드는 스크립트 |
+- [소개 페이지](https://mindongdong.github.io/claude-recap/): 카드 13장 전체, 넘겨 보는 데모, Claude 앱에서 쓰는 법, 직접 실행하는 법
+- [SKILL.md](skills/claude-recap/SKILL.md): 옵션, 숫자를 세는 기준, 막혔을 때
+- [CONTRIBUTING.md](CONTRIBUTING.md): 테스트, 언어 추가
 
-## 개발
-
-```bash
-python3 -m unittest discover -s tests
-```
-
-```bash
-python3 tools/build_docs.py
-```
-
-두 번째 명령은 샘플 데이터로 `docs/`의 데모, 카드 이미지, 전체 보기 이미지를 다시 만듭니다. Chrome이 필요합니다.
-
-## 라이선스
-
-[MIT](LICENSE)
+Anthropic과 무관한 비공식 프로젝트입니다. [MIT 라이선스](LICENSE)

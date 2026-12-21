@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>claude-recap: Claude를 어떻게 쓰는지, 네 글자로</title>
-<meta name="description" content="claude.ai 데이터 내보내기로 한 해를 돌아보는 13장짜리 스토리와 네 글자 유형을 만드는 Claude 스킬">
+<title>claude-recap: Claude와 보낸 한 해를, 13장으로</title>
+<meta name="description" content="claude.ai 대화 기록으로 한 해를 돌아보는 13장짜리 리캡을 만드는 Claude 스킬">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
   integrity="sha384-/uC/GIvKJ/9RN6i1izHoBY9ubYo60OAsQRNQ3NRFiNsN+N/MVQJHD5OYcZz6wvwn" crossorigin="anonymous">
 <style>
@@ -39,7 +39,7 @@ pre .dim{opacity:.55}
 pre .hi{color:var(--butter)}
 
 .hero{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center}
-.hero .code{font-size:clamp(72px,13vw,150px);font-weight:900;letter-spacing:.06em;line-height:1;color:var(--cobalt);margin:26px 0 6px}
+.hero .say{font-size:clamp(30px,4.6vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1.14;color:var(--cobalt);margin:26px 0 6px}
 .phone{width:312px;height:675px;border-radius:34px;overflow:hidden;box-shadow:0 18px 50px rgba(21,20,27,.28);background:var(--ink);flex:none}
 .phone iframe{width:390px;height:844px;border:0;transform:scale(.8);transform-origin:0 0;display:block}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
@@ -74,6 +74,7 @@ td code{font-size:15px;font-weight:700}
 .chat p{margin:0;padding:10px 14px;border-radius:16px;font-size:15px;max-width:90%}
 .chat .me{justify-self:end;background:var(--ink);color:var(--paper)}
 .chat .ai{background:#fff;border:1px solid var(--line)}
+img.guide{display:block;width:100%;max-width:680px;height:auto;border-radius:14px;margin:12px 0 18px;box-shadow:0 6px 20px rgba(21,20,27,.18)}
 .shots{display:flex;gap:14px;margin-top:16px;overflow-x:auto;padding-bottom:6px}
 .shots img{width:150px;height:auto;border-radius:16px;flex:none;box-shadow:0 4px 14px rgba(21,20,27,.16)}
 
@@ -100,16 +101,16 @@ footer{padding:36px 0 60px;font-size:14px;opacity:.75}
 <body>
 <nav><div class="wrap">
   <b>claude-recap</b>
-  <a href="#cards">카드 13장</a><a href="#type">네 글자 유형</a><a href="#tutorial">튜토리얼</a>
+  <a href="#cards">카드 13장</a><a href="#sentence">올해의 한 문장</a><a href="#tutorial">튜토리얼</a>
   <a href="#share">공유 이미지</a><a href="#design">디자인</a><a href="#privacy">개인정보</a>
 </div></nav>
 
 <header><div class="wrap"><section class="hero" style="border-bottom:0">
   <div>
     <p class="kicker">Claude 스킬 · 비공식 프로젝트</p>
-    <h1>Claude를 어떻게 쓰는지, 네 글자로.</h1>
-    <p class="code" aria-label="예시 코드 TDNF">TDNF</p>
-    <p class="sub">claude.ai 데이터 내보내기로 한 해를 돌아보는 13장짜리 스토리를 만들고, 마지막에 네 글자 유형을 알려 줍니다. 개발자가 아니어도, 채팅만 써도 됩니다.</p>
+    <h1>Claude와 보낸 한 해를, 13장으로.</h1>
+    <p class="say" aria-label="올해의 한 문장 예시">밤 10시에,<br>글쓰기 이야기를,<br>116일 동안 나눈 한 해</p>
+    <p class="sub">claude.ai 대화 기록으로 한 해를 돌아보는 리캡을 만듭니다. 얼마나, 무엇을, 어떻게 이야기했는지 넘겨 보고, 마지막에 내 한 해를 한 문장으로 받습니다. 개발자가 아니어도, 채팅만 써도 됩니다.</p>
     <div class="cta"><a class="btn" href="#tutorial">튜토리얼 보기</a><a class="btn ghost" href="demo-ko.html">데모 크게 열기</a></div>
     <p class="note">이 페이지의 화면은 모두 지어낸 샘플 데이터입니다.</p>
   </div>
@@ -132,29 +133,22 @@ footer{padding:36px 0 60px;font-size:14px;opacity:.75}
   <div class="gallery" id="gallery"></div>
 </div></section>
 
-<section id="type"><div class="wrap">
-  <p class="kicker">이 스킬의 중심</p><h2>네 글자 유형</h2>
-  <p class="sub">네 축에서 한쪽씩 골라 코드를 만듭니다. 카드에는 축마다 근거 숫자가 함께 나옵니다.</p>
+<section id="sentence"><div class="wrap">
+  <p class="kicker">마무리</p><h2>올해의 한 문장</h2>
+  <p class="sub">유형으로 나누지 않습니다. 내 기록에서 세 가지를 뽑아 한 문장으로 이어 붙입니다. 시간도 주제도 날 수도 사람마다 달라서 문장도 저마다 다릅니다.</p>
   <div class="two">
     <div class="scroll"><table>
-      <tr><th>자리</th><th>문자</th><th>뜻</th><th>기준</th></tr>
-      <tr><td>1</td><td><code>O</code> / <code>T</code></td><td>원샷 / 티키타카</td><td>내가 메시지를 세 개 이상 보낸 대화의 비율</td></tr>
-      <tr><td>2</td><td><code>D</code> / <code>P</code></td><td>위임 / 사고 파트너</td><td>"만들어줘" 같은 맡기기 대 "어때?" 같은 묻기</td></tr>
-      <tr><td>3</td><td><code>M</code> / <code>N</code></td><td>아침형 / 올빼미형</td><td>아침(5~12시) 대 밤(21~5시) 메시지</td></tr>
-      <tr><td>4</td><td><code>F</code> / <code>W</code></td><td>한 우물 / 멀티</td><td>상위 두 주제가 차지하는 비율</td></tr>
+      <tr><th>부분</th><th>예시</th><th>무엇으로 정하나</th></tr>
+      <tr><td>언제</td><td>밤 10시에,</td><td>메시지가 가장 많았던 시간</td></tr>
+      <tr><td>무엇을</td><td>글쓰기 이야기를,</td><td>대화가 가장 많았던 주제</td></tr>
+      <tr><td>얼마나</td><td>116일 동안 나눈 한 해</td><td>한 번이라도 대화한 날의 수</td></tr>
     </table>
-    <ul class="plain">
-      <li>기준은 50%입니다. 45~55%로 나오면 어느 쪽도 아닌 것으로 보고 <code>X</code>를 씁니다.</li>
-      <li>이름은 <code>시간 + 폭 + 명사</code>로 붙습니다. <code>TDNF</code>는 "심야의 외길 디렉터"입니다.</li>
-      <li>재미로 보는 분류입니다. 역할 축은 키워드 규칙으로 센 근사치이고, 카드에도 그렇게 적혀 있습니다.</li>
-    </ul></div>
-    <div class="scroll"><table>
-      <tr><th>깊이 \ 역할</th><th>위임 <code>D</code></th><th>사고 파트너 <code>P</code></th><th>반반 <code>X</code></th></tr>
-      <tr><td>원샷 <code>O</code></td><td>스나이퍼</td><td>질문 수집가</td><td>해결사</td></tr>
-      <tr><td>티키타카 <code>T</code></td><td>디렉터</td><td>토론가</td><td>협업가</td></tr>
-      <tr><td>반반 <code>X</code></td><td>매니저</td><td>탐구자</td><td>균형파</td></tr>
-    </table>
-    <p class="note">시간은 "아침의" 또는 "심야의", 폭은 "외길" 또는 "전방위"가 앞에 붙습니다. 반반인 축의 단어는 빠집니다.</p></div>
+    <p class="note">카드에는 문장 아래에 근거 숫자가 함께 나옵니다. 주제를 가리면 "무엇을" 부분이 빠집니다.</p></div>
+    <div>
+      <h3>공유할 기록은 직접 고릅니다</h3>
+      <p>마지막 카드에서 최장 연속, 가장 늦은 밤, 가장 긴 대화 같은 기록 가운데 세 개까지 고르면, 문장과 함께 공유 이미지에 들어갑니다. 무엇을 보여 줄지는 본인이 정합니다.</p>
+      <div class="shots"><img src="img/cards/ko/12-sentence.png" alt="올해의 한 문장 카드" loading="lazy"><img src="img/cards/ko/13-summary.png" alt="요약 카드. 기록을 고르는 버튼이 있다." loading="lazy"></div>
+    </div>
   </div>
 </div></section>
 
@@ -169,9 +163,13 @@ footer{padding:36px 0 60px;font-size:14px;opacity:.75}
 <span class="dim">demo written: recap-demo.html (made-up data)</span></pre>
     </div></div>
     <div class="step"><div>
-      <h3>Claude에서 데이터 내보내기 요청</h3>
-      <p>claude.ai 웹이나 데스크톱 앱에서 <b>Settings → Privacy → Export data</b>를 누릅니다. 몇 분 뒤 메일이 오고, 메일의 링크를 누르면 <code>manifest-….json</code>이라는 작은 파일이 내려받아집니다. 이 파일은 그대로 두면 됩니다.</p>
-      <p class="note">모바일 앱에서는 요청할 수 없습니다. 링크는 24시간 동안만 쓸 수 있습니다.</p>
+      <h3>Claude에서 대화 내보내기</h3>
+      <p>claude.ai 웹이나 데스크톱 앱에서 합니다. 모바일 앱에서는 할 수 없습니다.</p>
+      <p><b>① Settings에서 Privacy를 열고, ② Export data를 누릅니다.</b></p>
+      <img class="guide" src="img/export-1-privacy.png" width="1400" height="1091" loading="lazy" alt="Settings 화면. 왼쪽 메뉴의 Privacy와 Your data 아래의 Export data 버튼에 표시가 있다.">
+      <p><b>① 기간을 고르고, ② Export를 누릅니다.</b> 올해 리캡이라면 Custom에서 1월 1일부터 오늘까지로 맞춥니다. All을 골라도 됩니다. 리캡은 올해 대화만 셉니다.</p>
+      <img class="guide" src="img/export-2-range.png" width="1400" height="630" loading="lazy" alt="Export data 화면. 기간을 고르는 줄과 오른쪽 위의 Export 버튼에 표시가 있다.">
+      <p><b>메일로 온 링크를 누릅니다.</b> <code>manifest-….json</code>이라는 작은 파일이 내려받아집니다. 열어 볼 필요 없이 내려받기 폴더에 그대로 두세요. 링크는 24시간 동안만 쓸 수 있습니다.</p>
     </div></div>
     <div class="step"><div>
       <h3>스킬 설치</h3>
@@ -189,7 +187,7 @@ mkdir -p ~/.claude/skills &amp;&amp; cp -R ~/claude-recap/skills/claude-recap ~/
         <p class="me">Claude 리캡 만들어줘</p>
         <p class="ai">내려받기 폴더에서 내보내기 목록을 찾았어요. 대화, 프로젝트 등 파일 5개를 브라우저로 받을게요. 진행할까요?</p>
         <p class="me">응</p>
-        <p class="ai">대화 190개의 제목을 주제 6개로 묶었고, 리캡을 만들어 열었어요. 유형은 마지막 카드에서 확인하세요.</p>
+        <p class="ai">대화 190개의 제목을 주제 6개로 묶었고, 리캡을 만들어 열었어요. 마지막 카드에서 올해의 한 문장을 확인하세요.</p>
       </div>
       <p>그동안 Claude가 스킬 폴더 안에서 실행하는 명령은 세 가지입니다.</p>
       <pre><span class="dim"># 1. 내보내기 파일 받기 (기본 브라우저로 링크를 엽니다)</span>
@@ -214,13 +212,13 @@ range: 2026-01-12 to 2026-12-28 | time zone Asia/Seoul</span>
       <p>페이지가 브라우저에 열립니다. 화면 오른쪽을 누르면 다음 카드, 왼쪽을 누르면 이전 카드입니다. 키보드 좌우 화살표도 됩니다.</p>
       <div class="shots">
         <img src="img/cards/ko/01-opening.png" alt="오프닝 카드" loading="lazy"><img src="img/cards/ko/02-rhythm.png" alt="활동 리듬 카드" loading="lazy">
-        <img src="img/cards/ko/04-topics.png" alt="주제 레이스 카드" loading="lazy"><img src="img/cards/ko/07-role.png" alt="역할 카드" loading="lazy">
-        <img src="img/cards/ko/12-type.png" alt="AI 활용 유형 카드" loading="lazy">
+        <img src="img/cards/ko/04-topics.png" alt="주제 레이스 카드" loading="lazy"><img src="img/cards/ko/05-flow.png" alt="주제의 흐름 카드" loading="lazy">
+        <img src="img/cards/ko/12-sentence.png" alt="올해의 한 문장 카드" loading="lazy">
       </div>
     </div></div>
     <div class="step"><div>
-      <h3>유형 확인하고 공유</h3>
-      <p>마지막 카드에서 <b>이미지 저장</b>을 누르면 1080×1920 이미지가 저장됩니다. 주제를 드러내고 싶지 않으면 먼저 <b>주제 가리기</b>를 누르세요.</p>
+      <h3>기록을 골라 공유</h3>
+      <p>마지막 카드에서 이미지에 넣을 기록을 세 개까지 고르고 <b>이미지 저장</b>을 누르면 1080×1920 이미지가 저장됩니다. 주제를 드러내고 싶지 않으면 먼저 <b>주제 가리기</b>를 누르세요.</p>
       <div class="shots"><img src="img/cards/ko/13-summary.png" alt="요약 카드" loading="lazy"><img src="img/share-ko.png" alt="공유 이미지" loading="lazy"></div>
     </div></div>
   </div>
@@ -253,15 +251,14 @@ range: 2026-01-12 to 2026-12-28 | time zone Asia/Seoul</span>
 </div></section>
 
 <section id="share"><div class="wrap share">
-  <img src="img/share-ko.png" alt="공유 이미지 예시: TDNF, 심야의 외길 디렉터" loading="lazy">
+  <img src="img/share-ko.png" alt="공유 이미지 예시: 밤 10시에, 글쓰기 이야기를, 116일 동안 나눈 한 해. 아래에 기록 세 개." loading="lazy">
   <div>
     <p class="kicker">공유 이미지</p><h2>올릴 것은 이 한 장</h2>
     <p class="sub">스토리 크기(1080×1920)로 저장됩니다. 페이지 안에서 직접 그리기 때문에 아래 항목 말고는 들어갈 수 없습니다.</p>
     <ul class="plain">
-      <li>네 글자 코드와 유형 이름, 한 줄 설명</li>
-      <li>네 축 슬라이더</li>
-      <li>숫자 다섯 개: 대화, 보낸 메시지, 함께한 날, 최장 연속, 피크 시간</li>
-      <li>Top 주제 (버튼으로 가릴 수 있음)</li>
+      <li>올해의 한 문장</li>
+      <li>직접 고른 기록 세 개까지</li>
+      <li>주제는 버튼으로 가릴 수 있습니다. 가리면 문장과 기록 모두에서 빠집니다.</li>
     </ul>
   </div>
 </div></section>
@@ -278,8 +275,8 @@ range: 2026-01-12 to 2026-12-28 | time zone Asia/Seoul</span>
       <h3>글자</h3>
       <p>Pretendard 한 가지입니다. 숫자는 폭이 같은 숫자를 써서 카운트업할 때 흔들리지 않습니다.</p>
       <div class="type-demo">
-        <div><small>큰 숫자 · 900</small><span style="font-size:56px;font-weight:900;letter-spacing:-.045em;line-height:1">187일</span></div>
-        <div><small>유형 코드 · 900</small><span style="font-size:44px;font-weight:900;letter-spacing:.08em;line-height:1">TDNF</span></div>
+        <div><small>큰 숫자 · 900</small><span style="font-size:56px;font-weight:900;letter-spacing:-.045em;line-height:1">116일</span></div>
+        <div><small>올해의 한 문장 · 900</small><span style="font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1.1">밤 10시에,</span></div>
         <div><small>한 줄 설명 · 700</small><span style="font-size:22px;font-weight:700;letter-spacing:-.02em">가장 길게 이어진 연속 기록이에요.</span></div>
         <div><small>주석 · 500</small><span style="font-size:14px;opacity:.78">키워드 규칙으로 센 근사치예요.</span></div>
       </div>
@@ -298,7 +295,7 @@ range: 2026-01-12 to 2026-12-28 | time zone Asia/Seoul</span>
       <h3>움직임</h3>
       <ul class="plain">
         <li>카드를 넘겼을 때 한 번만 재생합니다.</li>
-        <li>숫자 카운트업, 첫 질문 타이핑, 히트맵 채우기, 주제 순위 뒤바뀜, 슬라이더 이동 뒤 코드 공개.</li>
+        <li>숫자 카운트업, 첫 질문 타이핑, 히트맵 채우기, 주제 순위 뒤바뀜, 한 줄씩 나타나는 한 문장.</li>
         <li>기기에서 "움직임 줄이기"를 켜면 바로 최종 상태를 보여 줍니다. 위의 카드 이미지가 그 상태입니다.</li>
       </ul>
     </div>
@@ -325,21 +322,21 @@ const CARDS = [
   ['rhythm', '활동 리듬', '최장 연속 기록과 1년 히트맵', '히트맵이 1월부터 채워짐'],
   ['time', '시간대', '가장 자주 찾은 시간과 요일', '막대가 아래에서 올라옴'],
   ['topics', '주제 레이스', '달마다 쌓인 주제 순위', '달이 바뀌며 순위가 뒤바뀜'],
+  ['flow', '주제의 흐름', '분기마다 1위였던 주제', '막대가 늘어남'],
   ['chats', '올해의 대화', '가장 긴 대화와 가장 늦은 밤', '숫자 카운트업'],
   ['depth', '대화 깊이', '한 번 묻고 끝인지, 길게 주고받는지', '막대가 늘어남'],
-  ['role', '역할', '맡기기 대 묻기', '두 막대가 비율대로 벌어짐'],
-  ['habits', '프롬프트 습관', '평균 길이와 자주 쓴 표현 다섯 개', '숫자 카운트업'],
+  ['habits', '프롬프트 습관', '평균 길이, 자주 쓴 표현, 맡기기 대 묻기', '숫자 카운트업'],
   ['pickiness', '깐깐함 지수', '다시 해 달라는 요청의 비율', '숫자 카운트업'],
   ['tools', '도구 활용', '검색, 첨부, 아티팩트 등을 쓴 비율', '막대가 늘어남'],
   ['coding', '코딩 세션', 'Claude Code 세션과 많이 쓴 도구', '숫자 카운트업'],
-  ['type', 'AI 활용 유형', '네 축 슬라이더와 네 글자 코드', '슬라이더가 차례로 움직인 뒤 코드 공개'],
-  ['summary', '요약', '코드, 숫자 다섯 개, Top 주제, 이미지 저장', '움직임 없음'],
+  ['sentence', '올해의 한 문장', '언제, 무엇을, 얼마나를 이은 문장과 근거', '한 줄씩 차례로 나타남'],
+  ['summary', '요약', '한 문장, 고른 기록 세 개, 이미지 저장', '움직임 없음'],
 ];
 const SWATCHES = [
   ['ink', '#15141B', '#F3EEE2', '#F7D046', '오프닝 · 도구 · 요약'], ['mint', '#9FE0C0', '#15141B', '#2740E0', '활동 리듬 · 습관'],
   ['lilac', '#C9B8FF', '#15141B', '#2740E0', '시간대 · 코딩'], ['tomato', '#F0452B', '#15141B', '#F3EEE2', '주제 · 깐깐함'],
-  ['butter', '#F7D046', '#15141B', '#2740E0', '올해의 대화'], ['cobalt', '#2740E0', '#F3EEE2', '#F7D046', '깊이 · 유형'],
-  ['paper', '#F3EEE2', '#15141B', '#F0452B', '역할'],
+  ['butter', '#F7D046', '#15141B', '#2740E0', '올해의 대화'], ['cobalt', '#2740E0', '#F3EEE2', '#F7D046', '깊이 · 한 문장'],
+  ['paper', '#F3EEE2', '#15141B', '#F0452B', '주제의 흐름'],
 ];
 const pad = n => String(n).padStart(2, '0');
 const gallery = document.getElementById('gallery');
