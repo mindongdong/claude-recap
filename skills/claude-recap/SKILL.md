@@ -1,12 +1,12 @@
 ---
 name: claude-recap
-description: Build a year recap of how the user used Claude, from their claude.ai data export, as one swipeable HTML page of story cards that ends in a four-letter AI style type (like TDNF) with a shareable image. The cards cover the first question, activity heatmap and streak, topic race, longest chat, depth, role, prompt habits, pickiness, tools and coding sessions. Use this whenever the user asks for a Claude recap, wrapped, year in review, 리캡, 연말 결산, 올해 Claude 얼마나 썼는지, or their Claude type or four-letter code, statistics about their own Claude conversations, and whenever they attach or point to a claude.ai export (a conversations zip, an export manifest JSON), even if they never say the word "recap".
+description: Build a year recap of how the user used Claude, from their claude.ai data export, as one swipeable HTML page of story cards that ends in their year in one sentence and a shareable image. The cards cover the first question, activity heatmap and streak, topic race, how the leading topic changed, longest chat, depth, prompt habits, pickiness, tools and coding sessions. Use this whenever the user asks for a Claude recap, wrapped, year in review, 리캡, 연말 결산, 올해 Claude 얼마나 썼는지, statistics about their own Claude conversations, and whenever they attach or point to a claude.ai export (a conversations zip, an export manifest JSON), even if they never say the word "recap".
 ---
 
 # Claude recap
 
 Turn a claude.ai data export into a recap page the user can tap through and share. The
-page builds up to a four-letter type, which is what people compare and post. The
+page closes with one sentence put together from the user's own records. The
 scripts do all the counting, so the numbers are exact and repeatable. Your part is to get
 the export in, sort the conversation titles into topics, run the build, open the page, and
 say what stands out.
@@ -90,8 +90,8 @@ Then open the HTML for the user (`open` on macOS, `xdg-open` on Linux, `start` o
 Windows), or present the file in a chat. Reply briefly: where the file is, two or three
 highlights from what the script printed, and which optional files were missing if that
 removed a card. The page speaks for itself, so don't recite every card, and leave the
-four-letter type for the page to reveal. The last card has a button that saves a
-1080x1920 image of the type for sharing.
+closing sentence for the page to reveal. On the last card the user picks up to three
+records and saves a 1080x1920 image for sharing.
 
 Tell the user where the downloaded zips are and that they hold all their conversations
 in plain text, and that `titles.json` and `topics.json` hold their conversation titles.
@@ -119,8 +119,9 @@ quote them into the conversation to "enrich" the recap. The page carries numbers
 short labels only, with three exceptions that exist for the user's own viewing: the
 first question of the year (cut to 90 characters) and the titles of the longest and the
 latest-night conversation. `--hide-text` removes them. The summary card and the saved
-image never show them. They hold the type, five numbers and the top topic's name, and the
-topic can be hidden with the button on the card before saving.
+image never show them. They hold the closing sentence and up to three records the user
+picks. The top topic appears in the sentence and can be picked as a record; the button on
+the card hides it from both before saving.
 
 ## How the numbers are defined
 
@@ -142,12 +143,12 @@ Give these when the user asks what a number means or doubts it.
 - Coding sessions are conversations in which Claude Code tools ran, plus cloud sessions
   when `claude_code_cloud` is given.
 - Time in the app comes from the `reflections` file and only covers days it recorded.
-- The AI style has four sliders: depth (share of back-and-forth conversations), role
-  (share of asking), time (night 21:00 to 04:59 against morning 05:00 to 11:59), breadth
-  (one minus the share of the top two topics). Each side is picked at the halfway point,
-  but a slider that shows 45% to 55% counts as even: it adds no word to the type name and
-  is written as X in the four-letter code.
-  It is for fun, and the card shows the number behind each slider.
+- Topic flow shows, for each quarter of the year, the topic with the most conversations
+  (for a range longer than a year, one row per year).
+- The closing sentence has three parts: the hour with the most messages, the topic with
+  the most conversations, and the number of days with at least one message. The card
+  shows the number behind each part. There is no personality type: the page reports
+  what happened.
 
 ## When something goes wrong
 

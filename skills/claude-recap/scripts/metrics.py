@@ -28,12 +28,9 @@ OTHER_LABELS = {"기타", "other", "etc", "misc"}
 FIRST_TEXT_CHARS = 90
 TITLE_CHARS = 40
 LATE_FROM_MIN = 23 * 60   # "late night" runs from 23:00 to 04:59
-MORNING_HOURS = range(5, 12)
-NIGHT_HOURS = (21, 22, 23, 0, 1, 2, 3, 4)
 LONG_TALK_PROMPTS = 3     # a conversation with this many prompts counts as back-and-forth
 RACE_LABELS = 6
-# An axis shown as 45% to 55% counts as even: a point or two either way is noise, not a trait.
-EVEN_POINTS = 5
+FLOW_YEARS = 6          # a range longer than a year shows its last few years, one row each
 
 
 def local_time(value, tz):
@@ -285,34 +282,37 @@ def topics_view(records, assign, date_range):
         running.update(by_month.get(month, {}))
         frames.append([running[label] for label in labels])
     named = sum(per_label.values())
-    top_two = sum(n for _, n in per_label.most_common(2))
     return {
         "labels": labels, "months": months, "frames": frames,
         "top": [{"name": k, "n": v, "share": share(v, named)} for k, v in per_label.most_common(RACE_LABELS)],
-        "named": named, "unnamed": unnamed, "top_two_share": share(top_two, named),
+        "named": named, "unnamed": unnamed, "flow": flow_view(by_month, months),
     }
 
 
-def type_view(depth, role, hours, topics):
-    """Four sliders from 0 (first side) to 1 (second side). Each carries the number behind it.
+def flow_view(by_month, months):
+    """The leading topic of each stretch: quarters inside one year, whole years beyond that."""
+    by_year = len(months) > 12
+    groups = {}
+    for month in months:
+        key = month[:4] if by_year else "%s-Q%d" % (month[:4], (int(month[5:7]) - 1) // 3 + 1)
+        groups.setdefault(key, []).append(month)
+    rows = []
+    for members in list(groups.values())[-FLOW_YEARS:] if by_year else groups.values():
+        tally = Counter()
+        for month in members:
+            tally.update(by_month.get(month, {}))
+        if tally:
+            name, n = tally.most_common(1)[0]
+            rows.append({"start": members[0], "end": members[-1], "name": name, "n": n,
+                         "share": share(n, sum(tally.values()))})
+    return {"unit": "year" if by_year else "quarter", "rows": rows}
 
-    side is "a" or "b", or "m" when the axis is too close to call or has no data.
-    """
-    morning = sum(hours[h] for h in MORNING_HOURS)
-    night = sum(hours[h] for h in NIGHT_HOURS)
-    measured = [
-        ("depth", depth["long_share"], True),
-        ("role", role["ask_share"], bool(role["ask"] + role["delegate"])),
-        ("time", share(night, morning + night), bool(morning + night)),
-        ("breadth", round(1 - topics["top_two_share"], 4) if topics else 0.5, bool(topics)),
-    ]
-    axes = []
-    for key, pos, known in measured:
-        shown = round((1 - pos if key == "breadth" else pos) * 100)
-        even = not known or abs(shown - 50) <= EVEN_POINTS
-        axes.append({"key": key, "pos": pos if known else 0.5, "stat": shown if known else None,
-                     "side": "m" if even else "b" if pos >= 0.5 else "a"})
-    return {"axes": axes}
+
+def sentence_view(active_days, peak_hour, topics):
+    """The three facts the closing sentence is put together from: when, about what, how much."""
+    top = topics["top"][0] if topics else None
+    return {"hour": peak_hour, "days": active_days,
+            "topic": top["name"] if top else None, "topic_share": top["share"] if top else None}
 
 
 def time_spent_view(days, year):
@@ -347,7 +347,7 @@ def build_view(records, extras, options):
         "picky": picky_view(ordered, extras["feedback"]),
         "tools": tools_view(ordered, extras["projects"], coding["cloud_calls"] if coding else 0),
         "coding": coding,
-        "topics": topics, "type": type_view(depth, role, rhythm["hours"], topics),
+        "topics": topics, "sentence": sentence_view(len(rhythm["days"]), rhythm["peak_hour"], topics),
         "time_spent": time_spent_view(extras["time_spent"], options["year"]),
     }
     view.update(rhythm)

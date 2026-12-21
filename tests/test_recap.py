@@ -100,24 +100,49 @@ class Totals(unittest.TestCase):
         self.assertIsNone(hidden["latest"]["title"])
 
 
-class TypeAxes(unittest.TestCase):
-    def sides(self, long_share, ask, delegate, night, morning, top_two):
-        hours = [0] * 24
-        hours[22], hours[8] = night, morning
-        role = {"ask": ask, "delegate": delegate, "ask_share": ask / (ask + delegate) if ask + delegate else 0.0}
-        topics = None if top_two is None else {"top_two_share": top_two}
-        return [a["side"] for a in metrics.type_view({"long_share": long_share}, role, hours, topics)["axes"]]
+class Sentence(unittest.TestCase):
+    """The closing sentence: when, about what, how much."""
 
-    def test_sample_person_is_tdnf(self):
+    def test_sample_person(self):
         _sample, view = sample_view()
-        self.assertEqual([a["side"] for a in view["type"]["axes"]], ["b", "a", "b", "a"])
+        self.assertEqual(view["sentence"]["hour"], view["peak_hour"])
+        self.assertEqual(view["sentence"]["days"], view["totals"]["active_days"])
+        self.assertEqual(view["sentence"]["topic"], view["topics"]["top"][0]["name"])
+        self.assertNotIn("type", view)
+        self.assertNotIn("depth", view["sentence"])
 
-    def test_45_to_55_is_even(self):
-        self.assertEqual(self.sides(0.44, 45, 55, 55, 45, 0.44), ["a", "m", "m", "b"])
-        self.assertEqual(self.sides(0.56, 56, 44, 44, 56, 0.50), ["b", "b", "a", "m"])
+    def test_parts_come_straight_from_the_counts(self):
+        topics = {"top": [{"name": "Travel", "share": 0.4}]}
+        self.assertEqual(metrics.sentence_view(187, 22, topics),
+                         {"hour": 22, "days": 187, "topic": "Travel", "topic_share": 0.4})
 
-    def test_axes_without_data_are_even(self):
-        self.assertEqual(self.sides(0.0, 0, 0, 0, 0, None)[1:], ["m", "m", "m"])
+    def test_no_topics_means_no_topic_part(self):
+        view = metrics.sentence_view(3, 9, None)
+        self.assertIsNone(view["topic"])
+        self.assertEqual(view["days"], 3)
+
+
+class TopicFlow(unittest.TestCase):
+    def test_a_year_is_split_into_quarters(self):
+        months = ["2026-%02d" % m for m in range(1, 13)]
+        by_month = {"2026-01": {"a": 3, "b": 1}, "2026-05": {"b": 2}, "2026-06": {"a": 1}, "2026-12": {"c": 4}}
+        flow = metrics.flow_view(by_month, months)
+        self.assertEqual(flow["unit"], "quarter")
+        self.assertEqual([(r["start"], r["end"], r["name"]) for r in flow["rows"]],
+                         [("2026-01", "2026-03", "a"), ("2026-04", "2026-06", "b"), ("2026-10", "2026-12", "c")])
+        self.assertEqual(flow["rows"][0]["share"], 0.75)
+
+    def test_more_than_a_year_goes_by_year(self):
+        months = ["2025-%02d" % m for m in range(6, 13)] + ["2026-%02d" % m for m in range(1, 9)]
+        flow = metrics.flow_view({"2025-07": {"a": 1}, "2026-02": {"b": 2}}, months)
+        self.assertEqual(flow["unit"], "year")
+        self.assertEqual([r["name"] for r in flow["rows"]], ["a", "b"])
+
+    def test_sample_leader_changes_with_the_seasons(self):
+        _sample, view = sample_view()
+        rows = view["topics"]["flow"]["rows"]
+        self.assertEqual(len(rows), 4)
+        self.assertGreater(len({r["name"] for r in rows}), 1)
 
 
 class Rules(unittest.TestCase):

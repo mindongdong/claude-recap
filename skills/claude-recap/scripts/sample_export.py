@@ -30,23 +30,25 @@ TOOLS = [("web_search", .30), ("artifacts", .28), ("repl", .10), ("conversation_
 ATTACH_SHARE = .33
 EDIT_SHARE = .10
 CODE_TOOLS = ["Bash", "Read", "Edit", "Bash", "Grep"]
+# How often each topic comes up, quarter by quarter: the leading topic changes over the year.
+SEASON_WEIGHTS = [(56, 20, 6, 6, 6, 6), (24, 48, 8, 8, 6, 6), (22, 16, 38, 10, 8, 6), (46, 24, 8, 8, 8, 6)]
 
 TOPICS = {
     "ko": [
-        ("글쓰기", 40, ["블로그 글 초안 다듬기", "뉴스레터 도입부 고치기", "에세이 문단 순서 잡기", "소개글 세 가지 버전", "긴 글 요약본 만들기"]),
-        ("영어·번역", 28, ["영문 메일 자연스럽게", "발표 대본 번역", "영어 표현 뉘앙스 비교", "자기소개 영작", "계약서 문장 풀이"]),
-        ("여행", 10, ["교토 3박 4일 일정", "제주 비 오는 날 코스", "유럽 기차 예약 순서", "가족 여행 짐 목록"]),
-        ("요리", 8, ["냉장고 재료로 저녁", "일주일 도시락 계획", "손님상 메뉴 구성"]),
-        ("업무 자동화", 8, ["폴더 정리 스크립트", "엑셀 합치기 자동화", "회의록 서식 변환"]),
-        ("운동", 6, ["주 3회 달리기 계획", "홈트 루틴 짜기"]),
+        ("글쓰기", ["블로그 글 초안 다듬기", "뉴스레터 도입부 고치기", "에세이 문단 순서 잡기", "소개글 세 가지 버전", "긴 글 요약본 만들기"]),
+        ("영어·번역", ["영문 메일 자연스럽게", "발표 대본 번역", "영어 표현 뉘앙스 비교", "자기소개 영작", "계약서 문장 풀이"]),
+        ("여행", ["교토 3박 4일 일정", "제주 비 오는 날 코스", "유럽 기차 예약 순서", "가족 여행 짐 목록"]),
+        ("요리", ["냉장고 재료로 저녁", "일주일 도시락 계획", "손님상 메뉴 구성"]),
+        ("업무 자동화", ["폴더 정리 스크립트", "엑셀 합치기 자동화", "회의록 서식 변환"]),
+        ("운동", ["주 3회 달리기 계획", "홈트 루틴 짜기"]),
     ],
     "en": [
-        ("Writing", 40, ["Tightening a blog draft", "Newsletter opening rewrite", "Ordering the essay", "Three takes on a bio", "Summary of a long piece"]),
-        ("Languages", 28, ["Natural-sounding email", "Translating a talk script", "Nuance between two phrasings", "Self-introduction in French", "Unpacking a contract clause"]),
-        ("Travel", 10, ["Four days in Kyoto", "Rainy-day plan for Lisbon", "Booking trains in order", "Family trip packing list"]),
-        ("Cooking", 8, ["Dinner from what is in the fridge", "A week of packed lunches", "Menu for six guests"]),
-        ("Automation", 8, ["Folder tidy-up script", "Merging spreadsheets", "Reformatting meeting notes"]),
-        ("Fitness", 6, ["Three runs a week", "A routine without equipment"]),
+        ("Writing", ["Tightening a blog draft", "Newsletter opening rewrite", "Ordering the essay", "Three takes on a bio", "Summary of a long piece"]),
+        ("Languages", ["Natural-sounding email", "Translating a talk script", "Nuance between two phrasings", "Self-introduction in French", "Unpacking a contract clause"]),
+        ("Travel", ["Four days in Kyoto", "Rainy-day plan for Lisbon", "Booking trains in order", "Family trip packing list"]),
+        ("Cooking", ["Dinner from what is in the fridge", "A week of packed lunches", "Menu for six guests"]),
+        ("Automation", ["Folder tidy-up script", "Merging spreadsheets", "Reformatting meeting notes"]),
+        ("Fitness", ["Three runs a week", "A routine without equipment"]),
     ],
 }
 CODING_TOPIC = 4  # index of the topic whose conversations are Claude Code sessions
@@ -112,7 +114,7 @@ def _prompt(rng, parent, when, text, attach):
 
 
 def _conversation(rng, lang, day, topic_index, turns, last_minute, first_text=None):
-    label, _weight, titles = TOPICS[lang][topic_index]
+    label, titles = TOPICS[lang][topic_index]
     when = dt.datetime(day.year, day.month, day.day, _pick(rng, list(enumerate(HOUR_WEIGHTS))), rng.randrange(60))
     if first_text:
         when = when.replace(hour=0, minute=0)  # the year's first question has to come first
@@ -149,13 +151,13 @@ def make(lang="ko", year=2026, end=None, seed=SEED):
     busy = dt.date(year, *BUSY_DAY)
     days = streak + ([busy] * BUSY_EXTRA if busy <= end else [])
     days += [rng.choice(others or streak) for _ in range(CONVERSATIONS - len(days))]
-    topic_rows = [(i, row[1]) for i, row in enumerate(TOPICS[lang])]
     conversations, assign = [], {}
     for n, day in enumerate(sorted(days)):
         low, high = _pick(rng, TURNS)
         turns = LONGEST_TURNS if n == CONVERSATIONS // 2 else rng.randint(low, high)
         first = PROMPTS[lang]["first"] if n == 0 else None
-        conv, label = _conversation(rng, lang, day, _pick(rng, topic_rows), turns, last_minute, first)
+        topic = _pick(rng, list(enumerate(SEASON_WEIGHTS[(day.month - 1) // 3])))
+        conv, label = _conversation(rng, lang, day, topic, turns, last_minute, first)
         conversations.append(conv)
         assign[conv["uuid"]] = label
     spent = {d.isoformat(): rng.randint(600, 5400) for d in sorted(set(days)) if d.month >= TIME_SPENT_FROM_MONTH}

@@ -94,34 +94,20 @@ body{
 .rrow{position:absolute;left:0;right:0;top:0;height:34px;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:5px;font-size:15px;font-weight:600;transition:transform .45s var(--ease)}
 .rfill{display:block;height:100%;width:0;border-radius:4px;background:var(--fg);transition:width .45s var(--ease)}
 .rrow.top .rfill{background:var(--accent)}
-.duel{display:flex;height:44px;border-radius:10px;overflow:hidden;margin-top:22px;gap:3px;font-size:15px;font-weight:800}
-.duel span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;flex:var(--f) 0 0;min-width:5.6em;transition:flex-grow .8s var(--ease)}
-.duel .a{background:var(--accent);color:var(--bg)}
-.duel .b{background:color-mix(in srgb,var(--fg) 16%,transparent);justify-content:flex-end}
-.pre .duel span{flex-grow:1}
-.sliders{display:grid;gap:16px;margin-bottom:26px}
-.ends{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
-.ends span{opacity:.5;transition:opacity .3s ease var(--d)}
-.ends .on{opacity:1}
-.pre .ends .on{opacity:.5}
-.rail{position:relative;height:6px;border-radius:3px;margin:9px 8px 0;background:color-mix(in srgb,var(--fg) 26%,transparent)}
-.dot{position:absolute;top:50%;left:var(--p);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--accent);transition:left .7s var(--ease) var(--d)}
-.pre .dot{left:50%}
-.basis{font-size:12px;opacity:.75;margin-top:9px}
-.codebig{font-size:clamp(56px,19vw,84px);font-weight:900;letter-spacing:.08em;line-height:1;color:var(--accent)}
-.codebig .x{opacity:.4}
-.typename{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2;margin-top:10px;word-break:keep-all;text-wrap:balance}
-.desc{font-size:16px;opacity:.85;margin-top:8px;max-width:22em;word-break:keep-all;text-wrap:balance}
-.minis{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:7px 10px;margin-top:16px;font-size:13px;font-weight:700}
-.minis div{display:contents}
-.minis span{opacity:.5;white-space:nowrap}
-.minis span.on{opacity:1}
-.minis span:last-child{text-align:right}
-.minis .rail{display:block;margin:0}
-.minis .dot{width:12px;height:12px;margin:-6px 0 0 -6px;transition:none}
-.pre .minis .dot{left:var(--p)}
-.reveal{transition:opacity .5s ease 2.5s,transform .5s var(--ease) 2.5s}
-.pre .reveal{opacity:0;transform:translateY(10px)}
+.say{display:grid;gap:4px}
+.say p{font-size:clamp(30px,9.6vw,42px);font-weight:900;letter-spacing:-.04em;line-height:1.12;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere;transition:opacity .5s ease var(--d,0s),transform .5s var(--ease) var(--d,0s)}
+.pre .say p{opacity:0;transform:translateY(12px)}
+.say.small p{font-size:clamp(21px,6.4vw,27px);line-height:1.2;transition:none}
+.pre .say.small p{opacity:1;transform:none}
+.why{list-style:none;margin-top:26px;display:grid;gap:8px;font-size:14px;transition:opacity .5s ease 2.2s}
+.why li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid color-mix(in srgb,var(--fg) 22%,transparent);padding-top:8px}
+.why span:first-child{opacity:.78}
+.why span:last-child{font-weight:700;text-align:right}
+.pre .why{opacity:0}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick{font:inherit;font-size:13px;font-weight:700;color:var(--fg);background:none;border:0;border-radius:999px;padding:6px 10px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 45%,transparent);cursor:pointer}
+.pick[aria-pressed=true]{color:var(--bg);background:var(--fg);box-shadow:none}
+.pick:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .zone{position:absolute;top:0;bottom:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zone.prev{left:0;width:30%}
 .zone.next{right:0;width:70%}
@@ -135,10 +121,10 @@ body{
 .hint{font-size:13px;opacity:.7;margin-top:18px}
 @media (max-height:700px){
   .lead{font-size:19px}.pairs{margin-top:18px}.hours{height:84px}.bars{gap:8px;margin-top:16px}
-  .sliders{gap:11px;margin-bottom:16px}.quote{font-size:17px;margin-bottom:14px}.basis{margin-top:6px}
+  .quote{font-size:17px;margin-bottom:14px}.why{margin-top:18px}
 }
 @media (prefers-reduced-motion:reduce){
-  #stage,.fill,.hours i,.rrow,.rfill,.duel span,.dot,.ends span,.reveal{transition:none}
+  #stage,.fill,.hours i,.rrow,.rfill,.say p,.why{transition:none}
   .heat i,.caret{animation:none}
 }
 </style>
@@ -153,7 +139,7 @@ body{
   </div>
 </main>
 <script>
-const D = {"lang": "en", "year": 2026, "tz": "UTC", "generated": "2026-12-19", "topic_source": "claude", "totals": {"conversations": 190, "messages": 1184, "replies": 1165, "active_days": 115}, "first": {"date": "2026-01-12", "text": "Turn my plans for the year into a one-page table, with three goals per quarter."}, "longest": {"title": "Unpacking a contract clause", "date": "2026-07-05", "prompts": 41, "messages": 82}, "depth": {"buckets": [{"key": "1", "n": 43, "share": 0.2263}, {"key": "2-4", "n": 60, "share": 0.3158}, {"key": "5-9", "n": 52, "share": 0.2737}, {"key": "10+", "n": 35, "share": 0.1842}], "one_shot_share": 0.2263, "long_share": 0.6789, "median": 4.0, "avg": 6.2}, "role": {"delegate": 792, "ask": 278, "other": 114, "ask_share": 0.26, "delegate_share": 0.74}, "habits": {"avg_chars": 32, "median_chars": 30, "longest_chars": 79, "expressions": [{"name": "okay", "n": 124}, {"name": "please", "n": 114}, {"name": "just", "n": 109}, {"name": "again", "n": 81}, {"name": "why", "n": 58}], "attach_share": 0.0507}, "picky": {"retry": 129, "followups": 994, "retry_share": 0.1298, "edits": 19, "regens": 0, "up": 12, "down": 3}, "tools": {"items": [{"key": "search", "n": 64, "share": 0.3368}, {"key": "attach", "n": 60, "share": 0.3158}, {"key": "make", "n": 59, "share": 0.3105}, {"key": "code", "n": 28, "share": 0.1474}, {"key": "memory", "n": 14, "share": 0.0737}], "projects": 4, "tool_calls": 351}, "coding": {"sessions": 9, "cloud_sessions": 0, "prompts": 67, "tool_calls": 210, "cloud_calls": 0, "top": [{"name": "Bash", "n": 77}, {"name": "Read", "n": 44}, {"name": "Grep", "n": 41}, {"name": "Edit", "n": 39}, {"name": "web_search", "n": 4}], "routine_runs": 0}, "topics": {"labels": ["Writing", "Languages", "Travel", "Fitness", "Cooking", "Automation"], "months": ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "frames": [[6, 1, 2, 1, 0, 0], [17, 9, 4, 3, 0, 3], [25, 14, 7, 7, 2, 3], [30, 17, 11, 7, 2, 5], [33, 19, 11, 7, 3, 5], [39, 23, 11, 9, 4, 5], [43, 26, 14, 11, 4, 6], [51, 35, 17, 13, 5, 7], [57, 38, 18, 13, 5, 7], [67, 42, 22, 17, 8, 8], [71, 44, 23, 17, 9, 8], [78, 49, 24, 19, 11, 9]], "top": [{"name": "Writing", "n": 78, "share": 0.4105}, {"name": "Languages", "n": 49, "share": 0.2579}, {"name": "Travel", "n": 24, "share": 0.1263}, {"name": "Fitness", "n": 19, "share": 0.1}, {"name": "Cooking", "n": 11, "share": 0.0579}, {"name": "Automation", "n": 9, "share": 0.0474}], "named": 190, "unnamed": 0, "top_two_share": 0.6684}, "type": {"axes": [{"key": "depth", "pos": 0.6789, "stat": 68, "side": "b"}, {"key": "role", "pos": 0.26, "stat": 26, "side": "a"}, {"key": "time", "pos": 0.7265, "stat": 73, "side": "b"}, {"key": "breadth", "pos": 0.3316, "stat": 67, "side": "a"}]}, "time_spent": {"hours": 36, "days": 50, "start": "2026-07-01"}, "range": {"start": "2026-01-12", "end": "2026-12-28", "days": 351}, "days": {"2026-01-12": 6, "2026-01-16": 9, "2026-01-20": 8, "2026-01-21": 14, "2026-01-22": 6, "2026-01-26": 24, "2026-01-27": 4, "2026-01-30": 14, "2026-01-31": 10, "2026-02-01": 7, "2026-02-02": 4, "2026-02-03": 5, "2026-02-05": 5, "2026-02-07": 6, "2026-02-09": 29, "2026-02-11": 5, "2026-02-14": 1, "2026-02-16": 3, "2026-02-17": 10, "2026-02-18": 50, "2026-02-19": 26, "2026-02-20": 3, "2026-02-22": 6, "2026-02-25": 6, "2026-03-01": 5, "2026-03-02": 23, "2026-03-03": 8, "2026-03-04": 15, "2026-03-05": 5, "2026-03-06": 3, "2026-03-07": 18, "2026-03-08": 2, "2026-03-09": 5, "2026-03-10": 6, "2026-03-11": 9, "2026-03-12": 1, "2026-03-13": 1, "2026-03-14": 6, "2026-03-15": 1, "2026-03-16": 1, "2026-03-17": 5, "2026-03-18": 5, "2026-03-19": 10, "2026-03-26": 6, "2026-03-28": 1, "2026-04-03": 13, "2026-04-11": 14, "2026-04-12": 23, "2026-04-16": 4, "2026-04-24": 3, "2026-04-25": 23, "2026-04-26": 2, "2026-05-05": 4, "2026-05-08": 12, "2026-05-26": 1, "2026-05-28": 9, "2026-05-29": 4, "2026-06-07": 4, "2026-06-08": 7, "2026-06-10": 1, "2026-06-15": 9, "2026-06-24": 31, "2026-06-25": 5, "2026-06-27": 7, "2026-07-01": 7, "2026-07-05": 63, "2026-07-09": 10, "2026-07-16": 2, "2026-07-17": 8, "2026-07-22": 2, "2026-07-23": 2, "2026-08-03": 3, "2026-08-04": 13, "2026-08-06": 22, "2026-08-07": 4, "2026-08-11": 4, "2026-08-17": 3, "2026-08-18": 3, "2026-08-21": 11, "2026-08-22": 19, "2026-08-23": 30, "2026-08-25": 10, "2026-08-27": 23, "2026-08-31": 1, "2026-09-08": 2, "2026-09-12": 3, "2026-09-17": 1, "2026-09-20": 4, "2026-09-25": 15, "2026-09-26": 3, "2026-10-02": 8, "2026-10-04": 13, "2026-10-08": 3, "2026-10-10": 4, "2026-10-14": 81, "2026-10-16": 9, "2026-10-17": 12, "2026-10-18": 4, "2026-10-19": 18, "2026-10-20": 8, "2026-10-27": 18, "2026-10-31": 18, "2026-11-15": 26, "2026-11-18": 5, "2026-11-19": 10, "2026-11-21": 2, "2026-11-30": 16, "2026-12-02": 12, "2026-12-03": 3, "2026-12-05": 13, "2026-12-09": 2, "2026-12-14": 4, "2026-12-15": 2, "2026-12-22": 45, "2026-12-28": 7}, "streak": {"len": 19, "end": "2026-03-19", "start": "2026-03-01"}, "busiest_day": {"date": "2026-10-14", "n": 81}, "hours": [55, 51, 34, 3, 0, 0, 0, 2, 20, 51, 54, 65, 43, 59, 80, 47, 60, 55, 45, 43, 50, 104, 139, 124], "dow": [163, 156, 245, 153, 117, 160, 190], "peak_hour": 22, "peak_dow": 2, "latest": {"date": "2026-10-17", "time": "03:39", "title": "Booking trains in order"}, "sample": true};
+const D = {"lang": "en", "year": 2026, "tz": "UTC", "generated": "2026-12-21", "topic_source": "claude", "totals": {"conversations": 190, "messages": 1289, "replies": 1272, "active_days": 116}, "first": {"date": "2026-01-12", "text": "Turn my plans for the year into a one-page table, with three goals per quarter."}, "longest": {"title": "Reformatting meeting notes", "date": "2026-07-05", "prompts": 41, "messages": 82}, "depth": {"buckets": [{"key": "1", "n": 37, "share": 0.1947}, {"key": "2-4", "n": 49, "share": 0.2579}, {"key": "5-9", "n": 63, "share": 0.3316}, {"key": "10+", "n": 41, "share": 0.2158}], "one_shot_share": 0.1947, "long_share": 0.7158, "median": 5.0, "avg": 6.8}, "role": {"delegate": 854, "ask": 302, "other": 133, "ask_share": 0.261, "delegate_share": 0.739}, "habits": {"avg_chars": 31, "median_chars": 29, "longest_chars": 79, "expressions": [{"name": "okay", "n": 142}, {"name": "just", "n": 123}, {"name": "please", "n": 111}, {"name": "again", "n": 98}, {"name": "why", "n": 73}], "attach_share": 0.0442}, "picky": {"retry": 141, "followups": 1099, "retry_share": 0.1283, "edits": 17, "regens": 0, "up": 12, "down": 3}, "tools": {"items": [{"key": "make", "n": 61, "share": 0.3211}, {"key": "search", "n": 59, "share": 0.3105}, {"key": "attach", "n": 57, "share": 0.3}, {"key": "code", "n": 33, "share": 0.1737}, {"key": "memory", "n": 15, "share": 0.0789}], "projects": 4, "tool_calls": 414}, "coding": {"sessions": 10, "cloud_sessions": 0, "prompts": 87, "tool_calls": 269, "cloud_calls": 0, "top": [{"name": "Bash", "n": 107}, {"name": "Edit", "n": 53}, {"name": "Grep", "n": 52}, {"name": "Read", "n": 49}, {"name": "artifacts", "n": 3}], "routine_runs": 0}, "topics": {"labels": ["Writing", "Languages", "Travel", "Cooking", "Fitness", "Automation"], "months": ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "frames": [[7, 2, 0, 0, 1, 0], [22, 8, 0, 0, 3, 3], [35, 11, 2, 2, 5, 3], [39, 17, 5, 3, 5, 3], [40, 19, 6, 4, 6, 3], [43, 28, 7, 4, 6, 3], [45, 32, 9, 5, 7, 6], [50, 36, 18, 8, 8, 8], [53, 38, 22, 9, 8, 8], [60, 46, 27, 12, 10, 9], [64, 47, 28, 14, 10, 9], [71, 54, 31, 14, 10, 10]], "top": [{"name": "Writing", "n": 71, "share": 0.3737}, {"name": "Languages", "n": 54, "share": 0.2842}, {"name": "Travel", "n": 31, "share": 0.1632}, {"name": "Cooking", "n": 14, "share": 0.0737}, {"name": "Fitness", "n": 10, "share": 0.0526}, {"name": "Automation", "n": 10, "share": 0.0526}], "named": 190, "unnamed": 0, "flow": {"unit": "quarter", "rows": [{"start": "2026-01", "end": "2026-03", "name": "Writing", "n": 35, "share": 0.6034}, {"start": "2026-04", "end": "2026-06", "name": "Languages", "n": 17, "share": 0.5152}, {"start": "2026-07", "end": "2026-09", "name": "Travel", "n": 15, "share": 0.3191}, {"start": "2026-10", "end": "2026-12", "name": "Writing", "n": 18, "share": 0.3462}]}}, "sentence": {"hour": 22, "days": 116, "topic": "Writing", "topic_share": 0.3737}, "time_spent": {"hours": 46, "days": 50, "start": "2026-07-01"}, "range": {"start": "2026-01-12", "end": "2026-12-28", "days": 351}, "days": {"2026-01-12": 6, "2026-01-16": 9, "2026-01-20": 8, "2026-01-21": 14, "2026-01-22": 6, "2026-01-26": 24, "2026-01-27": 4, "2026-01-30": 14, "2026-01-31": 10, "2026-02-01": 7, "2026-02-02": 4, "2026-02-03": 5, "2026-02-05": 5, "2026-02-07": 6, "2026-02-09": 29, "2026-02-11": 5, "2026-02-14": 1, "2026-02-16": 3, "2026-02-17": 10, "2026-02-18": 50, "2026-02-19": 26, "2026-02-20": 3, "2026-02-22": 6, "2026-02-25": 6, "2026-03-01": 5, "2026-03-02": 23, "2026-03-03": 8, "2026-03-04": 15, "2026-03-05": 5, "2026-03-06": 3, "2026-03-07": 18, "2026-03-08": 2, "2026-03-09": 5, "2026-03-10": 6, "2026-03-11": 9, "2026-03-12": 1, "2026-03-13": 1, "2026-03-14": 3, "2026-03-15": 6, "2026-03-16": 7, "2026-03-17": 3, "2026-03-18": 1, "2026-03-19": 20, "2026-03-26": 3, "2026-03-28": 8, "2026-04-03": 13, "2026-04-11": 34, "2026-04-12": 24, "2026-04-16": 8, "2026-04-24": 1, "2026-04-25": 19, "2026-04-26": 6, "2026-05-05": 14, "2026-05-08": 4, "2026-05-26": 4, "2026-05-28": 18, "2026-05-29": 10, "2026-06-07": 1, "2026-06-08": 15, "2026-06-10": 17, "2026-06-15": 8, "2026-06-24": 28, "2026-06-25": 1, "2026-06-27": 10, "2026-07-01": 21, "2026-07-05": 35, "2026-07-06": 17, "2026-07-09": 21, "2026-07-16": 19, "2026-07-17": 13, "2026-07-22": 20, "2026-07-23": 8, "2026-08-03": 2, "2026-08-04": 1, "2026-08-06": 25, "2026-08-07": 20, "2026-08-11": 1, "2026-08-17": 9, "2026-08-18": 10, "2026-08-21": 30, "2026-08-22": 14, "2026-08-23": 15, "2026-08-25": 3, "2026-08-27": 12, "2026-08-31": 5, "2026-09-08": 12, "2026-09-12": 8, "2026-09-17": 1, "2026-09-20": 5, "2026-09-25": 27, "2026-09-26": 1, "2026-10-02": 24, "2026-10-04": 15, "2026-10-08": 1, "2026-10-10": 3, "2026-10-14": 36, "2026-10-16": 5, "2026-10-17": 9, "2026-10-18": 2, "2026-10-20": 3, "2026-10-27": 13, "2026-10-31": 3, "2026-11-15": 11, "2026-11-18": 2, "2026-11-19": 13, "2026-11-21": 11, "2026-11-30": 11, "2026-12-02": 17, "2026-12-03": 14, "2026-12-05": 20, "2026-12-09": 23, "2026-12-14": 2, "2026-12-15": 4, "2026-12-22": 38, "2026-12-23": 2, "2026-12-28": 4}, "streak": {"len": 19, "end": "2026-03-19", "start": "2026-03-01"}, "busiest_day": {"date": "2026-02-18", "n": 50}, "hours": [59, 33, 49, 13, 2, 0, 1, 13, 25, 54, 61, 72, 31, 31, 51, 71, 73, 60, 41, 58, 57, 144, 183, 107], "dow": [174, 147, 266, 207, 177, 178, 140], "peak_hour": 22, "peak_dow": 2, "latest": {"date": "2026-06-27", "time": "04:07", "title": "Newsletter opening rewrite"}, "sample": true};
 const L = D && D.lang === 'en' ? 'en' : 'ko';
 document.documentElement.lang = L;
 const nf = new Intl.NumberFormat(L);
@@ -166,12 +152,13 @@ const hourName = h => new Date(2000, 0, 1, h).toLocaleTimeString(L, {hour: 'nume
 const dowName = i => new Date(2024, 0, 1 + i).toLocaleDateString(L, {weekday: 'long'});
 const monthName = (key, withYear) => new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1)
   .toLocaleDateString(L, withYear ? {year: '2-digit', month: 'short'} : {month: 'long'});
+const monthShort = key => new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1).toLocaleDateString(L, {month: 'short'});
 const count = n => `<span data-count="${n}">${int(n)}</span>`;
-const ROW = 44, TYPE_MS = 38, RACE_MS = 520, HEAT_SPLIT = 30, HEAT_LABEL = 3, HEAT_COL = 14;
+const ROW = 44, TYPE_MS = 38, RACE_MS = 520, HEAT_SPLIT = 30, HEAT_LABEL = 3, HEAT_COL = 14, PICK_MAX = 3;
 
 const KO = {
   period: d => d.year ? '올해' : '지금까지',
-  prevLabel: '이전 카드', nextLabel: '다음 카드', tap: '탭해서 넘겨 보세요. 마지막에 네 글자 유형이 나와요.',
+  prevLabel: '이전 카드', nextLabel: '다음 카드', tap: '탭해서 넘겨 보세요. 마지막에 올해의 한 문장이 나와요.',
   openTitle: 'Claude 리캡', allTime: '전체', sample: '샘플 데이터',
   firstQ: d => `${d}, 첫 질문`,
   openLead: (p, n) => `${p} Claude와 ${n}일을 함께했어요.`,
@@ -192,10 +179,10 @@ const KO = {
   depthLong: '의 대화는 세 번 이상 주고받으며 이어졌어요.', depthShort: '의 대화는 한 번 묻고 끝났어요.',
   bucket: {'1': '메시지 1개', '2-4': '2~4개', '5-9': '5~9개', '10+': '10개 이상'},
   depthNote: (m, a) => `대화 하나에 보낸 메시지는 중앙값 ${m}개, 평균 ${a}개예요.`,
-  roleTitle: '역할', delegate: '맡기기', ask: '묻기',
-  roleLeadD: s => `메시지의 ${s}가 "만들어줘" 같은 맡기기였어요.`,
-  roleLeadA: s => `메시지의 ${s}가 "어때?" 같은 묻기였어요.`,
-  roleNote: r => `지시형 표현 ${int(r.delegate)}개, 질문·의견형 표현 ${int(r.ask)}개 메시지를 키워드 규칙으로 센 근사치예요. 어느 쪽도 아닌 ${int(r.other)}개는 뺐어요.`,
+  flowTitle: '주제의 흐름', flowUnit: '가지', flowLead: '시기마다 1위 주제가 달랐어요.', flowSame: '처음부터 끝까지 1위가 같았어요.',
+  flowNote: '시기마다 대화가 가장 많았던 주제예요.',
+  span: (a, b, unit) => unit === 'year' ? `${a.slice(0, 4)}년` : a === b ? `${+a.slice(5)}월` : `${+a.slice(5)}~${+b.slice(5)}월`,
+  roleLine: r => `맡기기 ${pct(r.delegate_share)} · 묻기 ${pct(r.ask_share)} (키워드로 센 근사치)`,
   habitTitle: '프롬프트 습관', chars: '자', habitLead: '메시지 하나의 평균 길이예요.',
   median: '중앙값', longestMsg: '가장 긴 메시지', charsVal: n => `${int(n)}자`,
   exprTitle: '자주 쓴 표현', times: n => `${int(n)}번`, exprNote: '미리 정한 표현 목록에서 그 표현이 들어간 메시지를 셌어요.',
@@ -208,29 +195,20 @@ const KO = {
   toolNote: (p, n) => `${p ? `프로젝트 ${int(p)}개를 만들었고, ` : ''}Claude가 도구를 모두 ${int(n)}번 실행했어요.`,
   codeTitle: '코딩 세션', codeLead: n => `Claude Code 세션이에요. 여기서 도구를 ${int(n)}번 실행했어요.`,
   codeNote: c => [c.cloud_sessions ? `클라우드 세션 ${int(c.cloud_sessions)}개` : '', c.routine_runs ? `예약 작업 실행 ${int(c.routine_runs)}번` : ''].filter(Boolean).join(', ') + '을 포함해요.',
-  typeTitle: 'AI 활용 유형',
-  axis: {depth: ['원샷', '티키타카'], role: ['위임', '사고 파트너'], time: ['아침형', '올빼미형'], breadth: ['한 우물', '멀티']},
-  basis: {
-    depth: s => `대화의 ${s}%가 세 번 이상 주고받음`, role: s => `분류된 메시지의 ${s}%가 질문·의견형`,
-    time: s => `아침·밤 메시지 중 ${s}%가 밤 9시~새벽 5시`, breadth: s => `상위 두 주제가 대화의 ${s}%`,
-  },
-  noBasis: '판단할 데이터가 부족해서 가운데에 뒀어요', even: '거의 반반',
-  typeTime: ['아침의', '심야의'], typeBreadth: ['외길', '전방위'],
-  typeNoun: {aa: '스나이퍼', ab: '질문 수집가', ba: '디렉터', bb: '토론가', am: '해결사', bm: '협업가', ma: '매니저', mb: '탐구자', mm: '균형파'},
-  typeDesc: {
-    aa: '한 번에 정확히 맡기고 바로 결과를 받아 가는 타입이에요.', ab: '궁금한 걸 짧게 묻고 답을 모아 가는 타입이에요.',
-    ba: '방향을 주고 결과를 보며 계속 다듬어 가는 타입이에요.', bb: '묻고 반박하며 생각을 함께 키워 가는 타입이에요.',
-    am: '맡길 때도 물을 때도 한 번에 끝내는 타입이에요.', bm: '맡기기도 하고 묻기도 하면서 길게 주고받는 타입이에요.',
-    ma: '짧게든 길게든 일을 맡기고 결과를 챙기는 타입이에요.', mb: '짧게든 길게든 물으면서 알아 가는 타입이에요.',
-    mm: '맡기기와 묻기, 짧은 대화와 긴 대화를 고루 쓰는 타입이에요.',
-  },
-  sumTitle: y => `${y} 요약`, days: '함께한 날', streak: '최장 연속', sumUnit: '일', peak: '피크 시간', topTopic: 'Top 주제',
+  sayTitle: y => y ? '올해의 한 문장' : '한 문장으로',
+  timeWord: h => h === 0 ? '자정' : h === 12 ? '정오' : (h < 5 ? '새벽' : h < 9 ? '아침' : h < 12 ? '오전' : h < 18 ? '오후' : h < 21 ? '저녁' : '밤') + ` ${h % 12}시`,
+  sayTime: w => `${w}에,`, sayTopic: t => `${t} 이야기를,`,
+  sayDays: (n, about, y) => `${int(n)}일 동안 ${about ? '나눈' : '이야기한'} ${y ? '한 해' : '시간'}`,
+  whyTime: '메시지가 가장 많았던 시간', whyTopic: '1위 주제', whyShare: s => `분류된 대화의 ${s}`,
+  sumTitle: y => `${y} 요약`, days: '함께한 날', streak: '최장 연속', dayUnit: '일', msgUnit: '개', peak: '피크 시간', topTopic: 'Top 주제',
+  busyDay: '하루 최다 메시지', longChat: '가장 긴 대화', avgLen: '평균 메시지 길이', toolRuns: '도구 실행',
+  pickLead: '이미지에 넣을 기록을 세 개까지 고르세요.',
   hide: '주제 가리기', unhide: '주제 보이기', again: '다시 보기', save: '이미지 저장',
-  shareNote: '이미지에 대화 내용은 들어가지 않아요. 저장이 안 되면 화면을 캡처하세요.',
+  shareNote: '이미지에 대화 내용은 들어가지 않아요.',
 };
 const EN = {
   period: d => d.year ? 'This year' : 'So far',
-  prevLabel: 'Previous card', nextLabel: 'Next card', tap: 'Tap through. Your four-letter type is at the end.',
+  prevLabel: 'Previous card', nextLabel: 'Next card', tap: 'Tap through. Your year in one sentence is at the end.',
   openTitle: 'Claude recap', allTime: 'All time', sample: 'sample data',
   firstQ: d => `${d}, your first question`,
   openLead: (p, n) => `${p}, you spent ${n} days with Claude.`,
@@ -251,10 +229,10 @@ const EN = {
   depthLong: ' of your chats went three rounds or more.', depthShort: ' of your chats ended after one question.',
   bucket: {'1': '1 message', '2-4': '2 to 4', '5-9': '5 to 9', '10+': '10 or more'},
   depthNote: (m, a) => `Messages you sent per chat: median ${m}, average ${a}.`,
-  roleTitle: 'Role', delegate: 'Hand off', ask: 'Ask',
-  roleLeadD: s => `${s} of your messages handed Claude a job.`,
-  roleLeadA: s => `${s} of your messages asked what Claude thinks.`,
-  roleNote: r => `An estimate from keyword rules: ${int(r.delegate)} messages with instructions, ${int(r.ask)} with questions. ${int(r.other)} that matched neither are left out.`,
+  flowTitle: 'Topic flow', flowUnit: '', flowLead: 'different topics took the lead along the way.', flowSame: 'led from start to finish.',
+  flowNote: 'The topic with the most chats in each stretch.',
+  span: (a, b, unit) => unit === 'year' ? a.slice(0, 4) : a === b ? monthName(a) : `${monthShort(a)}–${monthShort(b)}`,
+  roleLine: r => `Hand off ${pct(r.delegate_share)} · Ask ${pct(r.ask_share)} (keyword estimate)`,
   habitTitle: 'Prompt habits', chars: '', habitLead: 'characters in your average message.',
   median: 'Median', longestMsg: 'Longest message', charsVal: n => `${int(n)} chars`,
   exprTitle: 'Most used', times: n => `${int(n)}×`, exprNote: 'Messages containing each phrase, from a fixed list.',
@@ -267,25 +245,16 @@ const EN = {
   toolNote: (p, n) => `${p ? `You made ${int(p)} projects. ` : ''}Claude ran tools ${int(n)} times in all.`,
   codeTitle: 'Coding sessions', codeLead: n => `Claude Code sessions, with ${int(n)} tool calls between them.`,
   codeNote: c => 'Includes ' + [c.cloud_sessions ? `${int(c.cloud_sessions)} cloud sessions` : '', c.routine_runs ? `${int(c.routine_runs)} routine runs` : ''].filter(Boolean).join(' and ') + '.',
-  typeTitle: 'Your AI style',
-  axis: {depth: ['One-shot', 'Back-and-forth'], role: ['Delegate', 'Thinking partner'], time: ['Morning', 'Night owl'], breadth: ['Focused', 'Wide']},
-  basis: {
-    depth: s => `${s}% of chats went three rounds or more`, role: s => `${s}% of sorted messages were questions`,
-    time: s => `${s}% of morning and night messages came after 9 pm`, breadth: s => `Top two topics cover ${s}% of chats`,
-  },
-  noBasis: 'Not enough data, so this one stays in the middle', even: 'about even',
-  typeTime: ['Morning', 'Late-night'], typeBreadth: ['single-track', 'all-round'],
-  typeNoun: {aa: 'sniper', ab: 'question collector', ba: 'director', bb: 'sparring partner', am: 'fixer', bm: 'collaborator', ma: 'manager', mb: 'explorer', mm: 'balancer'},
-  typeDesc: {
-    aa: 'You hand over a precise job and take the result.', ab: 'You ask short questions and collect the answers.',
-    ba: 'You set a direction and keep refining what comes back.', bb: 'You ask, push back, and think it through together.',
-    am: 'Whether you hand off or ask, you get it done in one go.', bm: 'You hand off some things, ask about others, and keep the exchange going.',
-    ma: 'Short or long, you hand over the work and collect the result.', mb: 'Short or long, you learn by asking.',
-    mm: 'You mix handing off and asking, short chats and long ones.',
-  },
-  sumTitle: y => `${y} in short`, days: 'Days together', streak: 'Streak (days)', sumUnit: '', peak: 'Peak hour', topTopic: 'Top topic',
+  sayTitle: y => y ? 'Your year in a sentence' : 'In a sentence',
+  timeWord: h => hourName(h),
+  sayTime: w => `Around ${w},`, sayTopic: t => `about ${t},`,
+  sayDays: n => n === 1 ? 'on a single day' : `across ${int(n)} days`,
+  whyTime: 'Your busiest hour', whyTopic: 'Top topic', whyShare: s => `${s} of sorted chats`,
+  sumTitle: y => `${y} in short`, days: 'Days together', streak: 'Streak (days)', dayUnit: '', msgUnit: '', peak: 'Peak hour', topTopic: 'Top topic',
+  busyDay: 'Most messages in a day', longChat: 'Longest chat (messages)', avgLen: 'Average message', toolRuns: 'Tool runs',
+  pickLead: 'Pick up to three records for the image.',
   hide: 'Hide topic', unhide: 'Show topic', again: 'Replay', save: 'Save image',
-  shareNote: 'The image holds none of your conversations. If saving fails, take a screenshot.',
+  shareNote: 'The image holds none of your conversations.',
 };
 const T = L === 'en' ? EN : KO;
 
@@ -339,43 +308,41 @@ function hoursChart() {
 const wordClass = s => 'hero word' + (Array.from(String(s)).length > 9 ? ' long' : '');
 const heroWord = s => `<p class="${wordClass(s)}">${esc(s)}</p>`;
 
-function typeOf() {
-  const side = Object.fromEntries(D.type.axes.map(a => [a.key, a.side]));
-  // An axis that is even ('m') adds no word to the name and shows as X in the code.
-  const noun = side.depth + side.role, pick = (pair, s) => s === 'm' ? '' : pair[s === 'b' ? 1 : 0];
-  const letters = {depth: 'OT', role: 'DP', time: 'MN', breadth: 'FW'};
-  const name = [pick(T.typeTime, side.time), pick(T.typeBreadth, side.breadth), T.typeNoun[noun]].filter(Boolean).join(' ');
-  return {
-    name: name.charAt(0).toUpperCase() + name.slice(1),
-    desc: T.typeDesc[noun],
-    code: D.type.axes.map(a => pick(letters[a.key], a.side) || 'X').join(''),
-  };
-}
-function sliders() {
-  return '<div class="sliders">' + D.type.axes.map((a, i) => {
-    const [left, right] = T.axis[a.key], p = Math.min(Math.max(a.pos, .04), .96) * 100;
-    return `<div style="--p:${p.toFixed(1)}%;--d:${(i * .55).toFixed(2)}s">
-      <div class="ends"><span class="${a.side === 'a' ? 'on' : ''}">${left}</span><span class="${a.side === 'b' ? 'on' : ''}">${right}</span></div>
-      <div class="rail"><i class="dot"></i></div><p class="basis">${a.stat == null ? T.noBasis : T.basis[a.key](a.stat) + (a.side === 'm' ? ' · ' + T.even : '')}</p></div>`;
-  }).join('') + '</div>';
-}
-
 const sampleTag = () => D.sample ? ' · ' + T.sample : '';
-// An even axis is written as X; it is dimmed so the letters that were decided stand out.
-const codeBig = code => `<p class="codebig" aria-label="${code}">` +
-  Array.from(code).map(ch => ch === 'X' ? '<span class="x">X</span>' : ch).join('') + '</p>';
-function minis() {
-  return '<div class="minis">' + D.type.axes.map(a => {
-    const [left, right] = T.axis[a.key], p = Math.min(Math.max(a.pos, .04), .96) * 100;
-    return `<div style="--p:${p.toFixed(1)}%"><span class="${a.side === 'a' ? 'on' : ''}">${left}</span>` +
-      `<i class="rail"><i class="dot"></i></i><span class="${a.side === 'b' ? 'on' : ''}">${right}</span></div>`;
-  }).join('') + '</div>';
+
+// The closing sentence: when, about what, how much. The topic line goes when the topic is hidden.
+function sentenceLines() {
+  const say = D.sentence, about = say.topic && !hideTopic;
+  return [T.sayTime(T.timeWord(say.hour)), about ? T.sayTopic(say.topic) : '', T.sayDays(say.days, about, D.year)].filter(Boolean);
+}
+// Every record that can go on the share image, in the order the chooser lists them.
+function records() {
+  const t = D.totals, top = D.topics && D.topics.top[0], code = D.coding;
+  return [
+    ['streak', T.streak, int(D.streak.len) + T.dayUnit], ['convs', T.convs, int(t.conversations)],
+    ['msgs', T.msgs, int(t.messages)],
+    ['busy', T.busyDay, int(D.busiest_day.n) + T.msgUnit], ['long', T.longChat, int(D.longest.messages) + T.msgUnit],
+    D.latest && ['late', T.lateLabel, D.latest.time], ['peak', T.peak, hourName(D.peak_hour)],
+    top && !hideTopic && ['topic', T.topTopic, top.name],
+    ['chars', T.avgLen, T.charsVal(D.habits.avg_chars)], ['tools', T.toolRuns, T.times(D.tools.tool_calls)],
+    code && ['coding', T.codeTitle, int(code.sessions + code.cloud_sessions)],
+  ].filter(Boolean).map(([key, label, value]) => ({key, label, value}));
+}
+const pickedRecords = () => picked.map(key => records().find(r => r.key === key)).filter(Boolean);
+function togglePick(key) {
+  // A choice that is no longer on offer (the topic, once hidden) must not hold one of the three places.
+  const live = picked.filter(k => records().some(rec => rec.key === k));
+  // A fourth choice pushes out the oldest one, so the image never holds more than three.
+  picked = live.includes(key) ? live.filter(k => k !== key) : [...live, key].slice(-PICK_MAX);
+  cards = buildCards();
+  show(at);
 }
 
 let hideTopic = false;
+let picked = D ? ['streak', 'convs', D.latest ? 'late' : 'busy'] : [];
 
 function buildCards() {
-  const t = D.totals, P = T.period(D), cards = [], kind = typeOf();
+  const t = D.totals, P = T.period(D), cards = [];
   const yearLabel = D.year || T.allTime;
   cards.push({tone: 'ink', play: playTyping, html:
     `<h1 class="title">${T.openTitle}${sampleTag()}</h1><div class="grow"></div>
@@ -408,6 +375,14 @@ function buildCards() {
      <div class="race" style="height:${D.topics.labels.length * ROW - 10}px">${D.topics.labels.map((l, i) =>
        `<div class="rrow" style="transform:translateY(${i * ROW}px)"><span class="name">${esc(l)}</span><span class="val">0</span><span class="track"><span class="rfill"></span></span></div>`).join('')}</div>
      <p class="note">${T.raceNote(D.topics.named, D.topic_source)}</p>`});
+  const flow = D.topics ? D.topics.flow : {rows: []};
+  const leaders = new Set(flow.rows.map(row => row.name)).size;
+  if (flow.rows.length > 1) cards.push({tone: 'paper', html:
+    `<h2 class="title">${T.flowTitle}</h2><div class="grow"></div>
+     ${leaders > 1 ? `<p class="hero">${count(leaders)}${T.flowUnit}</p>` : heroWord(flow.rows[0].name)}
+     <p class="lead">${leaders > 1 ? T.flowLead : T.flowSame}</p>
+     ${bars(flow.rows.map(row => ({name: `${T.span(row.start, row.end, flow.unit)} · ${row.name}`, n: row.share, val: pct(row.share)})))}
+     <p class="note">${T.flowNote}</p>`});
   cards.push({tone: 'butter', html:
     `<h2 class="title">${T.talkTitle}</h2><div class="grow"></div>
      <p class="hero">${count(D.longest.messages)}${T.talkUnit}</p>
@@ -422,14 +397,7 @@ function buildCards() {
      <p class="lead">${deep ? T.depthLong : T.depthShort}</p>
      ${bars(D.depth.buckets.map(b => ({name: T.bucket[b.key], n: b.n, val: pct(b.share)})))}
      <p class="note">${T.depthNote(D.depth.median, D.depth.avg)}</p>`});
-  const r = D.role, hands = r.delegate_share >= r.ask_share;
-  if (r.delegate + r.ask) cards.push({tone: 'paper', html:
-    `<h2 class="title">${T.roleTitle}</h2><div class="grow"></div>
-     ${heroWord(hands ? T.delegate : T.ask)}
-     <p class="lead">${hands ? T.roleLeadD(pct(r.delegate_share)) : T.roleLeadA(pct(r.ask_share))}</p>
-     <div class="duel"><span class="a" style="--f:${Math.max(hands ? r.delegate_share : r.ask_share, .01)}">${hands ? T.delegate : T.ask} ${pct(hands ? r.delegate_share : r.ask_share)}</span>
-       <span class="b" style="--f:${Math.max(hands ? r.ask_share : r.delegate_share, .01)}">${hands ? T.ask : T.delegate} ${pct(hands ? r.ask_share : r.delegate_share)}</span></div>
-     <p class="note">${T.roleNote(r)}</p>`});
+  const r = D.role;
   const h = D.habits;
   cards.push({tone: 'mint', html:
     `<h2 class="title">${T.habitTitle}</h2><div class="grow"></div>
@@ -439,7 +407,8 @@ function buildCards() {
        <div><dt>${T.longestMsg}</dt><dd>${T.charsVal(h.longest_chars)}</dd></div></dl>
      ${h.expressions.length ? `<p class="note" style="margin-top:22px">${T.exprTitle}</p>
        ${bars(h.expressions.map(x => ({name: x.name, n: x.n, val: T.times(x.n)})), {ranked: true}).replace('class="bars', 'style="margin-top:10px" class="bars')}
-       <p class="note">${T.exprNote}</p>` : ''}`});
+       <p class="note">${T.exprNote}</p>` : ''}
+     ${r.delegate + r.ask ? `<p class="note">${T.roleLine(r)}</p>` : ''}`});
   const p = D.picky;
   if (p.followups) cards.push({tone: 'tomato', html:
     `<h2 class="title">${T.pickyTitle}</h2><div class="grow"></div>
@@ -463,26 +432,21 @@ function buildCards() {
      <p class="lead">${T.codeLead(c.tool_calls)}</p>
      <div class="chips">${c.top.map(x => `<span>${esc(x.name)} ${int(x.n)}</span>`).join('')}</div>
      ${c.cloud_sessions || c.routine_runs ? `<p class="note">${T.codeNote(c)}</p>` : ''}`});
+  const say = D.sentence, lines = sentenceLines(), top = D.topics && D.topics.top[0];
   cards.push({tone: 'cobalt', html:
-    `<h2 class="title">${T.typeTitle}</h2><div class="grow"></div>
-     ${sliders()}
-     <div class="reveal">${codeBig(kind.code)}
-       <p class="typename">${esc(kind.name)}</p>
-       <p class="desc">${kind.desc}</p></div>`});
-  const top = D.topics && D.topics.top[0];
+    `<h2 class="title">${T.sayTitle(D.year)}</h2><div class="grow"></div>
+     <div class="say">${lines.map((line, i) => `<p style="--d:${(i * .7).toFixed(1)}s">${esc(line)}</p>`).join('')}</div>
+     <ul class="why"><li><span>${T.whyTime}</span><span>${hourName(say.hour)}</span></li>
+       ${say.topic && !hideTopic ? `<li><span>${T.whyTopic}</span><span>${T.whyShare(pct(say.topic_share))}</span></li>` : ''}
+       <li><span>${T.days}</span><span>${int(say.days)}${T.dayUnit}</span></li></ul>`});
   cards.push({tone: 'ink', html:
     `<h2 class="title">${T.sumTitle(esc(yearLabel))}${sampleTag()}</h2><div class="grow"></div>
-     ${codeBig(kind.code)}
-     <p class="typename">${esc(kind.name)}</p>
-     ${minis()}
-     <dl class="pairs">
-       <div><dt>${T.convs}</dt><dd>${int(t.conversations)}</dd></div>
-       <div><dt>${T.msgs}</dt><dd>${int(t.messages)}</dd></div>
-       <div><dt>${T.days}</dt><dd>${int(t.active_days)}${T.sumUnit}</dd></div>
-       <div><dt>${T.streak}</dt><dd>${int(D.streak.len)}${T.sumUnit}</dd></div>
-       <div><dt>${T.peak}</dt><dd class="txt">${hourName(D.peak_hour)}</dd></div>
-       ${top ? `<div><dt>${T.topTopic}</dt><dd class="txt">${hideTopic ? '•••' : esc(top.name)}</dd></div>` : ''}
-     </dl>
+     <div class="say small">${lines.map(line => `<p>${esc(line)}</p>`).join('')}</div>
+     <dl class="pairs">${pickedRecords().map(rec =>
+       `<div><dt>${rec.label}</dt><dd${/^[0-9]/.test(rec.value) ? '' : ' class="txt"'}>${esc(rec.value)}</dd></div>`).join('')}</dl>
+     <p class="note" style="margin-top:18px">${T.pickLead}</p>
+     <div class="picks">${records().map(rec =>
+       `<button class="pick act" type="button" data-pick="${rec.key}" aria-pressed="${picked.includes(rec.key)}">${rec.label}</button>`).join('')}</div>
      <p class="note">${T.shareNote}</p>
      <div class="btns"><button class="btn act" id="save" type="button">${T.save}</button>
        ${top ? `<button class="btn ghost act" id="hide" type="button">${hideTopic ? T.unhide : T.hide}</button>` : ''}
@@ -548,83 +512,41 @@ function countUp(alive) {
     })(t0);
   });
 }
-// The share image is drawn by hand, so it can only ever hold the few numbers named here.
-const SHARE = {w: 1080, h: 1920, pad: 84, ink: '#15141B', paper: '#F3EEE2', accent: '#F7D046', code: 290, gap: 22};
+// The share image is drawn by hand, so it can only ever hold the sentence and the chosen records.
+const SHARE = {w: 1080, h: 1920, pad: 84, ink: '#15141B', paper: '#F3EEE2', accent: '#F7D046'};
 const FONT = getComputedStyle(document.body).fontFamily;
-const penFor = g => (px, weight, alpha, align) => {
-  g.font = `${weight} ${px}px ${FONT}`; g.globalAlpha = alpha; g.textAlign = align || 'left';
-};
-function wrapLines(g, words, max) {
-  const lines = [];
-  for (const word of words) {
-    const last = lines[lines.length - 1];
-    if (last != null && g.measureText(last + ' ' + word).width <= max) lines[lines.length - 1] = last + ' ' + word;
-    else lines.push(word);
-  }
-  return lines;
-}
-function drawCode(g, code, x, y, max) {
-  const width = px => { g.font = `900 ${px}px ${FONT}`; return Array.from(code).reduce((w, ch) => w + g.measureText(ch).width, 0) + SHARE.gap * (code.length - 1); };
-  const px = Math.floor(SHARE.code * Math.min(1, max / width(SHARE.code)));
-  g.font = `900 ${px}px ${FONT}`; g.textAlign = 'left'; g.fillStyle = SHARE.accent;
-  for (const ch of code) {
-    g.globalAlpha = ch === 'X' ? .4 : 1;
-    g.fillText(ch, x, y);
-    x += g.measureText(ch).width + SHARE.gap;
-  }
-  g.fillStyle = SHARE.paper;
-}
-function drawAxes(g, pen, x0, x1, y) {
-  for (const a of D.type.axes) {
-    const [left, right] = T.axis[a.key], at = x0 + 12 + (x1 - x0 - 24) * Math.min(Math.max(a.pos, .04), .96);
-    pen(38, 700, a.side === 'a' ? 1 : .5); g.fillText(left, x0, y);
-    pen(38, 700, a.side === 'b' ? 1 : .5, 'right'); g.fillText(right, x1, y);
-    g.globalAlpha = .26; g.lineWidth = 10; g.lineCap = 'round'; g.strokeStyle = SHARE.paper;
-    g.beginPath(); g.moveTo(x0 + 12, y + 38); g.lineTo(x1 - 12, y + 38); g.stroke();
-    g.globalAlpha = 1; g.fillStyle = SHARE.accent;
-    g.beginPath(); g.arc(at, y + 38, 20, 0, Math.PI * 2); g.fill();
-    g.fillStyle = SHARE.paper;
-    y += 118;
-  }
-}
-function drawStats(g, pen, x0, x1, y) {
-  const t = D.totals, top = D.topics && D.topics.top[0], col = (x1 - x0) / 3;
-  const stats = [[T.convs, int(t.conversations)], [T.msgs, int(t.messages)], [T.days, int(t.active_days) + T.sumUnit],
-    [T.streak, int(D.streak.len) + T.sumUnit], [T.peak, hourName(D.peak_hour)]];
-  if (top && !hideTopic) stats.push([T.topTopic, top.name]);
-  stats.forEach(([label, value], i) => {
-    const x = x0 + col * (i % 3), row = y + 150 * Math.floor(i / 3);
-    pen(30, 500, .75); g.fillText(label, x, row);
-    let px = 60;
-    do { pen(px, 800, 1); px -= 4; } while (g.measureText(value).width > col - 24 && px > 26);
-    // A label that is still too wide at the smallest size is cut, so it never runs into the next column.
-    let shown = value;
-    while (g.measureText(shown).width > col - 24 && shown.length > 2) shown = shown.slice(0, -2) + '…';
-    g.fillText(shown, x, row + 64);
-  });
+// Sets the font small enough for the text to fit; text that is still too wide is cut short.
+function fitText(g, text, px, weight, max, min) {
+  do { g.font = `${weight} ${px}px ${FONT}`; px -= 4; } while (g.measureText(text).width > max && px >= min);
+  // Cut by whole characters, so an emoji in a topic name is never split in half.
+  let chars = Array.from(text), shown = text;
+  while (g.measureText(shown).width > max && chars.length > 1) { chars = chars.slice(0, -1); shown = chars.join('') + '…'; }
+  return shown;
 }
 async function shareCanvas() {
-  const kind = typeOf(), canvas = document.createElement('canvas');
+  const lines = sentenceLines(), chosen = pickedRecords(), canvas = document.createElement('canvas');
   canvas.width = SHARE.w; canvas.height = SHARE.h;
-  const g = canvas.getContext('2d'), pen = penFor(g), x0 = SHARE.pad, x1 = SHARE.w - SHARE.pad;
+  const g = canvas.getContext('2d'), x0 = SHARE.pad, wide = SHARE.w - SHARE.pad * 2;
   // The web font may be blocked or slow; the system font is a fine stand-in, so never wait long.
-  await Promise.race([document.fonts.load(`900 100px ${FONT}`, kind.code + kind.name), new Promise(done => setTimeout(done, 1500))]).catch(() => null);
-  g.fillStyle = SHARE.ink; g.globalAlpha = 1; g.fillRect(0, 0, SHARE.w, SHARE.h);
-  g.fillStyle = SHARE.paper; g.textBaseline = 'alphabetic';
-  pen(44, 700, .8); g.fillText(`${T.openTitle} ${D.year || T.allTime}${sampleTag()}`, x0, 170);
-  drawCode(g, kind.code, x0, 560, x1 - x0);
-  let y = 700;
-  pen(84, 800, 1);
-  for (const line of wrapLines(g, kind.name.split(' '), x1 - x0)) { g.fillText(line, x0, y); y += 98; }
-  pen(40, 500, .85);
-  for (const line of wrapLines(g, kind.desc.split(' '), x1 - x0)) { g.fillText(line, x0, y); y += 56; }
-  drawAxes(g, pen, x0, x1, 1110);
-  drawStats(g, pen, x0, x1, 1590);
-  pen(30, 700, .5, 'right'); g.fillText('claude-recap', x1, 1876);
+  await Promise.race([document.fonts.load(`900 100px ${FONT}`, lines.join('')), new Promise(done => setTimeout(done, 1500))]).catch(() => null);
+  g.fillStyle = SHARE.ink; g.fillRect(0, 0, SHARE.w, SHARE.h);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillStyle = SHARE.paper; g.globalAlpha = .8; g.font = `700 44px ${FONT}`;
+  g.fillText(`${T.openTitle} ${D.year || T.allTime}${sampleTag()}`, x0, 170);
+  g.fillStyle = SHARE.accent; g.globalAlpha = 1;
+  lines.forEach((line, i) => g.fillText(fitText(g, line, 100, 900, wide, 56), x0, 440 + i * 124));
+  g.fillStyle = SHARE.paper;
+  chosen.forEach((rec, i) => {
+    const y = 1010 + i * 262;
+    g.globalAlpha = .75; g.font = `600 36px ${FONT}`; g.fillText(rec.label, x0, y);
+    g.globalAlpha = 1; g.fillText(fitText(g, rec.value, 124, 900, wide, 60), x0, y + 128);
+  });
+  g.globalAlpha = .5; g.font = `700 30px ${FONT}`; g.textAlign = 'right';
+  g.fillText('claude-recap', SHARE.w - SHARE.pad, 1876);
   return canvas;
 }
 async function saveShare() {
-  const canvas = await shareCanvas(), name = `claude-recap-${D.year || 'all'}-${typeOf().code}.png`;
+  const canvas = await shareCanvas(), name = `claude-recap-${D.year || 'all'}.png`;
   const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
   if (!blob) return;
   const file = new File([blob], name, {type: 'image/png'});
@@ -646,6 +568,7 @@ function show(i) {
   prog.querySelectorAll('i').forEach((el, n) => el.classList.toggle('on', n <= at));
   const again = document.getElementById('again'), hide = document.getElementById('hide'), save = document.getElementById('save');
   if (save) save.onclick = saveShare;
+  cardEl.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => togglePick(b.dataset.pick); });
   if (again) again.onclick = () => show(0);
   if (hide) hide.onclick = () => { hideTopic = !hideTopic; cards = buildCards(); show(at); };
   requestAnimationFrame(() => requestAnimationFrame(() => { if (alive()) cardEl.classList.remove('pre'); }));

@@ -38,10 +38,10 @@ CHROME_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-b
 CARDS = [
     ("opening", {"ko": "오프닝", "en": "Opening"}), ("rhythm", {"ko": "활동 리듬", "en": "Rhythm"}),
     ("time", {"ko": "시간대", "en": "Time of day"}), ("topics", {"ko": "주제 레이스", "en": "Topic race"}),
-    ("chats", {"ko": "올해의 대화", "en": "Chats of the year"}), ("depth", {"ko": "대화 깊이", "en": "Depth"}),
-    ("role", {"ko": "역할", "en": "Role"}), ("habits", {"ko": "프롬프트 습관", "en": "Prompt habits"}),
+    ("flow", {"ko": "주제의 흐름", "en": "Topic flow"}), ("chats", {"ko": "올해의 대화", "en": "Chats of the year"}),
+    ("depth", {"ko": "대화 깊이", "en": "Depth"}), ("habits", {"ko": "프롬프트 습관", "en": "Prompt habits"}),
     ("pickiness", {"ko": "깐깐함 지수", "en": "Pickiness"}), ("tools", {"ko": "도구 활용", "en": "Tools"}),
-    ("coding", {"ko": "코딩 세션", "en": "Coding sessions"}), ("type", {"ko": "AI 활용 유형", "en": "AI style"}),
+    ("coding", {"ko": "코딩 세션", "en": "Coding sessions"}), ("sentence", {"ko": "올해의 한 문장", "en": "Year in a sentence"}),
     ("summary", {"ko": "요약", "en": "Summary"}),
 ]
 
