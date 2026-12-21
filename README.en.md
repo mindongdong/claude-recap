@@ -53,16 +53,10 @@ On the last card, pick the records you want on the image and share it with **Sav
 
 Every card is on the [project page](https://mindongdong.github.io/claude-recap/#cards).
 
-## Privacy
-
-- Everything is computed on your machine. Claude reads only your chat titles, to sort them into topics; the scripts count the messages themselves and never print them.
-- The share image holds your sentence and up to three records you pick. The topic can be hidden.
-- The downloaded zips hold all your conversations. Whether to delete them afterwards is up to you.
-
 ## More
 
 - [Project page](https://mindongdong.github.io/claude-recap/) (in Korean): all 13 cards, a demo you can tap through, using it in the Claude app, running it yourself
 - [SKILL.md](skills/claude-recap/SKILL.md): options, how each number is counted, troubleshooting
 - [CONTRIBUTING.md](CONTRIBUTING.md): tests, adding a language
 
-An unofficial project, not affiliated with Anthropic. [MIT license](LICENSE)
+[MIT license](LICENSE)

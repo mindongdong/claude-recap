@@ -53,16 +53,10 @@ Claude가 내보내기 파일을 받아 오고, 리캡을 만들어 브라우저
 
 카드 전체는 [소개 페이지](https://mindongdong.github.io/claude-recap/#cards)에서 볼 수 있습니다.
 
-## 개인정보
-
-- 계산은 모두 내 컴퓨터에서 합니다. Claude가 읽는 것은 주제를 묶기 위한 대화 제목뿐이고, 본문은 스크립트가 세기만 합니다.
-- 공유 이미지에는 올해의 한 문장과 직접 고른 기록 세 개만 들어갑니다. 주제는 가릴 수 있습니다.
-- 내려받은 zip에는 모든 대화가 들어 있습니다. 다 쓰고 나면 지울지 직접 정하세요.
-
 ## 더 보기
 
 - [소개 페이지](https://mindongdong.github.io/claude-recap/): 카드 13장 전체, 넘겨 보는 데모, Claude 앱에서 쓰는 법, 직접 실행하는 법
 - [SKILL.md](skills/claude-recap/SKILL.md): 옵션, 숫자를 세는 기준, 막혔을 때
 - [CONTRIBUTING.md](CONTRIBUTING.md): 테스트, 언어 추가
 
-Anthropic과 무관한 비공식 프로젝트입니다. [MIT 라이선스](LICENSE)
+[MIT 라이선스](LICENSE)
